@@ -1,8 +1,10 @@
 # DeskFlow · 企业 IT 服务台智能体
 
+[![Tests](https://github.com/violet389/deskflow-agent/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/violet389/deskflow-agent/actions/workflows/tests.yml)
+
 **先查手册，再按需转人工。** 让员工在一个页面完成问题描述、信息补充、查阅建议和工单确认。模型只参与信息提取，写入由服务端单独控制。
 
-[CI 配置示例](ci.example.yml) · [工作流](workflow.py) · [检索器](search.py) · [事务与 API](app.py) · [场景测试](tests/test_desk.py) · [评测明细](evaluation.json)
+[自动化测试](.github/workflows/tests.yml) · [工作流](workflow.py) · [检索器](search.py) · [事务与 API](app.py) · [场景测试](tests/test_desk.py) · [评测明细](evaluation.json)
 
 ## 本地运行
 
@@ -82,4 +84,4 @@ python evaluate.py
 
 ## 持续集成
 
-仓库附带未启用的 [GitHub Actions 示例](ci.example.yml)。如需自动测试，可在有工作流写权限的仓库中将该文件放在 .github/workflows/tests.yml 路径。
+每次推送或发起拉取请求时，[GitHub Actions](https://github.com/violet389/deskflow-agent/actions/workflows/tests.yml) 在 Ubuntu 上分别使用 Python 3.10 和 3.12 运行测试。测试覆盖知识库检索、服务台对话、取消和并发确认。测试无需模型密钥，工作流只有仓库内容读取权限。
