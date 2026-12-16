@@ -8,3 +8,4 @@ numpy>=1.25,<3
 faiss-cpu>=1.9,<2
 rank-bm25==0.2.2
 mcp>=1.12,<2
+scikit-learn==1.7.2

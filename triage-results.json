@@ -1,0 +1,386 @@
+{
+  "source": "https://zenodo.org/records/7648117",
+  "train": 1572,
+  "test": 657,
+  "class_order": [
+    "Active Directory",
+    "Computer-Services",
+    "EOL",
+    "Fileservice",
+    "O365",
+    "Software",
+    "Support general"
+  ],
+  "threshold_from_train_grouped_oof": 0.1,
+  "normalized_text_overlap": 33,
+  "official_test": {
+    "word": {
+      "n": 657,
+      "accuracy": 0.8097,
+      "macro_f1_present": 0.7749,
+      "support": {
+        "Active Directory": 49,
+        "Computer-Services": 41,
+        "EOL": 58,
+        "Fileservice": 138,
+        "O365": 92,
+        "Software": 58,
+        "Support general": 221
+      },
+      "f1": {
+        "Active Directory": 0.6042,
+        "Computer-Services": 0.7042,
+        "EOL": 1.0,
+        "Fileservice": 0.9627,
+        "O365": 0.7041,
+        "Software": 0.6261,
+        "Support general": 0.823
+      },
+      "confusion_true_by_predicted": [
+        [
+          29,
+          0,
+          0,
+          1,
+          2,
+          1,
+          16
+        ],
+        [
+          1,
+          25,
+          0,
+          0,
+          5,
+          5,
+          5
+        ],
+        [
+          0,
+          0,
+          58,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          129,
+          4,
+          1,
+          2
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          69,
+          2,
+          18
+        ],
+        [
+          4,
+          3,
+          0,
+          0,
+          11,
+          36,
+          4
+        ],
+        [
+          8,
+          2,
+          0,
+          0,
+          13,
+          12,
+          186
+        ]
+      ]
+    },
+    "hybrid": {
+      "n": 657,
+      "accuracy": 0.8295,
+      "macro_f1_present": 0.7999,
+      "support": {
+        "Active Directory": 49,
+        "Computer-Services": 41,
+        "EOL": 58,
+        "Fileservice": 138,
+        "O365": 92,
+        "Software": 58,
+        "Support general": 221
+      },
+      "f1": {
+        "Active Directory": 0.5495,
+        "Computer-Services": 0.8312,
+        "EOL": 1.0,
+        "Fileservice": 0.9489,
+        "O365": 0.7459,
+        "Software": 0.6847,
+        "Support general": 0.8391
+      },
+      "confusion_true_by_predicted": [
+        [
+          25,
+          0,
+          0,
+          3,
+          2,
+          1,
+          18
+        ],
+        [
+          1,
+          32,
+          0,
+          0,
+          1,
+          2,
+          5
+        ],
+        [
+          0,
+          0,
+          58,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          130,
+          3,
+          1,
+          2
+        ],
+        [
+          3,
+          1,
+          0,
+          2,
+          69,
+          2,
+          15
+        ],
+        [
+          4,
+          1,
+          0,
+          0,
+          9,
+          38,
+          6
+        ],
+        [
+          8,
+          1,
+          0,
+          1,
+          9,
+          9,
+          193
+        ]
+      ]
+    },
+    "selective": {
+      "suggestions": 578,
+      "correct": 513,
+      "review": 79,
+      "coverage": 0.8798,
+      "accuracy_on_suggestions": 0.8875
+    }
+  },
+  "unseen_first_occurrence": {
+    "word": {
+      "n": 520,
+      "accuracy": 0.7673,
+      "macro_f1_present": 0.7249,
+      "support": {
+        "Active Directory": 43,
+        "Computer-Services": 41,
+        "EOL": 0,
+        "Fileservice": 114,
+        "O365": 87,
+        "Software": 58,
+        "Support general": 177
+      },
+      "f1": {
+        "Active Directory": 0.5783,
+        "Computer-Services": 0.7042,
+        "EOL": null,
+        "Fileservice": 0.9545,
+        "O365": 0.6882,
+        "Software": 0.6316,
+        "Support general": 0.7923
+      },
+      "confusion_true_by_predicted": [
+        [
+          24,
+          0,
+          0,
+          1,
+          2,
+          1,
+          15
+        ],
+        [
+          1,
+          25,
+          0,
+          0,
+          5,
+          5,
+          5
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          105,
+          4,
+          1,
+          2
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          64,
+          2,
+          18
+        ],
+        [
+          4,
+          3,
+          0,
+          0,
+          11,
+          36,
+          4
+        ],
+        [
+          6,
+          2,
+          0,
+          0,
+          13,
+          11,
+          145
+        ]
+      ]
+    },
+    "hybrid": {
+      "n": 520,
+      "accuracy": 0.7923,
+      "macro_f1_present": 0.7529,
+      "support": {
+        "Active Directory": 43,
+        "Computer-Services": 41,
+        "EOL": 0,
+        "Fileservice": 114,
+        "O365": 87,
+        "Software": 58,
+        "Support general": 177
+      },
+      "f1": {
+        "Active Directory": 0.5128,
+        "Computer-Services": 0.8312,
+        "EOL": null,
+        "Fileservice": 0.9381,
+        "O365": 0.7314,
+        "Software": 0.6909,
+        "Support general": 0.8128
+      },
+      "confusion_true_by_predicted": [
+        [
+          20,
+          0,
+          0,
+          3,
+          2,
+          1,
+          17
+        ],
+        [
+          1,
+          32,
+          0,
+          0,
+          1,
+          2,
+          5
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          106,
+          3,
+          1,
+          2
+        ],
+        [
+          3,
+          1,
+          0,
+          2,
+          64,
+          2,
+          15
+        ],
+        [
+          4,
+          1,
+          0,
+          0,
+          9,
+          38,
+          6
+        ],
+        [
+          6,
+          1,
+          0,
+          1,
+          9,
+          8,
+          152
+        ]
+      ]
+    },
+    "selective": {
+      "suggestions": 441,
+      "correct": 380,
+      "review": 79,
+      "coverage": 0.8481,
+      "accuracy_on_suggestions": 0.8617
+    }
+  }
+}

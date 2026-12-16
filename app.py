@@ -32,6 +32,11 @@ class TeamMessage(BaseModel):
     text: str = Field(min_length=1, max_length=400)
 
 
+class IncomingTicket(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    text: str = Field(min_length=1, max_length=2000)
+
+
 class SaveDevice(BaseModel):
     model_config = ConfigDict(extra="forbid")
     session: str = Field(pattern="^[a-f0-9]{32}$")
@@ -53,6 +58,18 @@ def make_app(db):
     api = FastAPI(title="ITSupport Agent · IT Service Desk")
 
     metrics = Metrics()
+    router = None
+    if directory := os.getenv("DESK_TICKETS_DIR"):
+        from triage import from_directory
+
+        router = from_directory(Path(directory))
+
+    @api.post("/triage")
+    def suggest_queue(ticket: IncomingTicket):
+        """Return an advisory queue only. Never create or forward a ticket."""
+        if router is None:
+            raise HTTPException(503, "Local ticket classifier is disabled")
+        return router.suggest(ticket.text)
 
     @api.get("/metrics")
     def stats():

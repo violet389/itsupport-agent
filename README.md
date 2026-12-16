@@ -6,6 +6,8 @@
 
 [自动化测试](.github/workflows/tests.yml) · [工作流](workflow.py) · [检索器](search.py) · [事务与 API](app.py) · [场景测试](tests/test_desk.py) · [评测明细](evaluation.json)
 
+**哪类工单最容易被分错？**　[657 条公开工单的对照与复核策略](#公开工单分派) · [按类别查看误派](triage-results.json) · [本地分类器](triage.py)
+
 **“文件卡在队列里”应该交给谁？**　[分派逻辑](routing.py) · [38 条开发样例](routing-results.json) · [20 条补充样例与误派分析](challenge-results.json)
 
 **一条消息有三项需求怎么办？**　[多 Agent 编排](team.py) · [分派对照](team-results.json) · [并行与隔离测试](tests/test_team.py)
@@ -30,6 +32,38 @@ python -m uvicorn app:app --host 127.0.0.1 --port 8000
 打开 [服务台](http://127.0.0.1:8000) 或 [API 文档](http://127.0.0.1:8000/docs)。无需前端构建，无需密钥。
 
 若要演示完整投递流程，在同一个目录打开第二个终端运行 `python worker.py`。也可以直接运行 `docker compose up --build` 一起启动服务和投递进程。只启动 API 也可建单，确认后的工单会排队等待投递。
+
+## 公开工单分派
+
+客服收到英文工单 “I need access to a shared folder on the file server.”，应优先转给谁？可选的 `POST /triage` 在本地给出 `Fileservice` 建议，并返回排名前两位的队列与分数差。输入 `???` 时返回 `review`，队列为空。接口只做建议，不调用大模型、不写工单，也不会触发投递。原有中文对话和多事项处理继续使用自己的分类体系。
+
+### 复现与试用
+
+先安装 `requirements.txt`。下列命令在仓库根目录运行。首次下载仅请求四份指定的 CSV 并校验 SHA-256。已有文件可省略 `--download`。
+
+```bash
+python evaluate_triage.py --download
+# macOS / Linux
+DESK_TICKETS_DIR=.models/tickets python -m uvicorn app:app
+```
+
+PowerShell 可在运行 `python -m uvicorn app:app` 前执行 `$env:DESK_TICKETS_DIR=".models/tickets"`。打开 http://127.0.0.1:8000/docs 试用 `POST /triage`，请求体示例为 `{"text":"Outlook cannot connect to my Office 365 mailbox."}`。每个服务进程启动时只读取训练集并重新训练，未设置目录时接口返回 503，其余功能可用。
+
+### 对照结果
+
+| 测试范围 | 仅词特征准确率 | 词与字符特征准确率 | 两种方法的宏平均 F1 | 给出建议 | 建议正确率 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 原测试集 657 条 | 80.97% | 82.95% | 0.7749 → 0.7999 | 578 / 657 | 513 / 578 · 88.75% |
+| 未见且去重的 520 条 | 76.73% | 79.23% | 0.7249 → 0.7529 | 441 / 520 | 380 / 441 · 86.17% |
+
+- **分派方法**　两组都使用按类别加权的一对其余逻辑回归。基线用词级 TF-IDF，改进版拼接词内 3 至 5 字符片段的 TF-IDF。前两列准确率要求每条都预测，末列只计算给出建议的样本。原测试集有 79 条转人工，另有 65 条建议错误。
+- **复核规则**　按规范化文本将 1,572 条训练工单分成五折，重复文本留在同一折。每折独立拟合词表与分类器。对折外预测以 0.05 为步长，选择至少保留 50 条且准确率达到 85% 的最小分差，本次为 0.10。无可用特征或分差太小就转人工。分差不能解释为正确概率。
+- **数据重复**　按 ID 对齐文本与标签。统一大小写、折叠空白后，训练集与测试集有 33 种文本重合。第二行剔除这些文本，每种剩余文本保留第一次出现的记录。EOL 类在第二行没有样本，宏平均 F1 只对实际出现的类别计算。两行的类别分布不同，仍可能含相似模板。
+- **主要失误**　原测试集 49 条 Active Directory 工单中有 18 条被判成 Support general。建议保留人工确认。该数据集的七类队列与中文服务台的五个领域不同，表中成绩仅适用于这个独立分派任务。
+
+数据来自 Leonardo Santiago Benitez Pereira 的 [Classification of IT Support Tickets，v2](https://zenodo.org/records/7648117)，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。在原始划分上增加文本规范化、去重子集和本项目的聚合指标。仓库不含工单文本与训练权重。
+
+[读取与校验](ticket_data.py) · [复现实验](evaluate_triage.py) · [混淆矩阵](triage-results.json) · [接口和拒答测试](tests/test_triage.py)
 
 ## 一次处理多项需求
 
