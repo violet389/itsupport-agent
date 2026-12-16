@@ -6,16 +6,39 @@ import os
 import httpx
 
 
+def settings():
+    """Never send the dedicated DeepSeek key to a configurable host."""
+    provider = os.getenv("AGENT_PROVIDER", "compatible")
+    if provider == "deepseek":
+        return (
+            "https://api.deepseek.com",
+            "deepseek-flash",
+            os.environ["DEEPSEEK_API_KEY"],
+        )
+    if provider != "compatible":
+        raise ValueError("Unsupported AGENT_PROVIDER")
+    return (
+        os.environ["AGENT_BASE_URL"].rstrip("/"),
+        os.environ["AGENT_MODEL"],
+        os.environ["AGENT_API_KEY"],
+    )
+
+
 def provider_options(name):
-    return {"thinking": {"type": "disabled"}} if name.lower().startswith("glm-") else {}
+    return (
+        {"thinking": {"type": "disabled"}}
+        if name.lower().startswith(("glm-", "deepseek-flash", "deepseek-v4"))
+        else {}
+    )
 
 
 def ask(system, payload, budget=500):
-    endpoint = os.environ["AGENT_BASE_URL"].rstrip("/")
-    name = os.environ["AGENT_MODEL"]
+    endpoint, name, key = settings()
+    if name == "deepseek-flash" and "json" not in system.lower():
+        system += " Reply with a JSON object."
     result = httpx.post(
         endpoint + "/chat/completions",
-        headers={"Authorization": "Bearer " + os.environ["AGENT_API_KEY"]},
+        headers={"Authorization": "Bearer " + key},
         json={
             "model": name,
             **provider_options(name),

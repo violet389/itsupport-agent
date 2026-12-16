@@ -6,7 +6,7 @@ import os
 import httpx
 from pydantic import BaseModel, ConfigDict
 
-from model import provider_options
+from model import provider_options, settings
 from prompts import CHOOSE
 from search import Search
 
@@ -51,12 +51,13 @@ def choose(issue, hits):
         "issue": issue[:400],
         "guides": [{k: h[k] for k in ("id", "title", "steps")} for h in hits],
     }
-    options = provider_options(os.environ["AGENT_MODEL"])
+    endpoint, name, key = settings()
+    options = provider_options(name)
     res = httpx.post(
-        os.environ["AGENT_BASE_URL"].rstrip("/") + "/chat/completions",
-        headers={"Authorization": "Bearer " + os.environ["AGENT_API_KEY"]},
+        endpoint + "/chat/completions",
+        headers={"Authorization": "Bearer " + key},
         json={
-            "model": os.environ["AGENT_MODEL"],
+            "model": name,
             "temperature": 0,
             "max_tokens": 100,
             "messages": [

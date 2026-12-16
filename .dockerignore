@@ -1,5 +1,6 @@
 *
 !*.py
 !kb.json
+!incidents.demo.json
 !index.html
 !requirements.txt

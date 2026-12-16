@@ -2,9 +2,11 @@
 
 [![Tests](https://github.com/violet389/itsupport-agent/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/violet389/itsupport-agent/actions/workflows/tests.yml)
 
-**先查手册，再按需转人工。** 让员工在一个页面完成问题描述、信息补充、查阅建议和工单确认。可选模型只负责字段提取与手册选择，工单写入由用户单独确认。
+**先查手册，再按需转人工。** 让员工在一个页面完成问题描述、信息补充、查阅建议和工单确认。可选模型参与字段提取和只读工具选择，工单写入由用户单独确认。
 
 [自动化测试](.github/workflows/tests.yml) · [工作流](workflow.py) · [检索器](search.py) · [事务与 API](app.py) · [场景测试](tests/test_desk.py) · [评测明细](evaluation.json)
+
+**同样是断网，为什么两个地点得到不同答复？**　[工具规划与故障恢复](#按现场信息选择工具) · [七步演示记录](plan-results.json) · [规划器源码](planner.py)
 
 **哪类工单最容易被分错？**　[657 条公开工单的对照与复核策略](#公开工单分派) · [按类别查看误派](triage-results.json) · [本地分类器](triage.py)
 
@@ -32,6 +34,35 @@ python -m uvicorn app:app --host 127.0.0.1 --port 8000
 打开 [服务台](http://127.0.0.1:8000) 或 [API 文档](http://127.0.0.1:8000/docs)。无需前端构建，无需密钥。
 
 若要演示完整投递流程，在同一个目录打开第二个终端运行 `python worker.py`。也可以直接运行 `docker compose up --build` 一起启动服务和投递进程。只启动 API 也可建单，确认后的工单会排队等待投递。
+
+## 按现场信息选择工具
+
+向多事项入口发送 `办公网断网 位置=东楼；办公网断网 位置=西楼`。东楼有生效中的模拟故障公告，助手直接给出公告编号。西楼的公告已经过期，助手继续查阅 NET-01。两项请求分别保留现场信息，仍需用户选择转人工并确认后才能提交。
+
+安装依赖后执行 `python evaluate_plan.py`。脚本用临时数据库和虚构公告，通过 FastAPI 测试客户端复跑七条记录，关闭外部模型。也可在 PowerShell 启动网页演示。
+
+```powershell
+$env:DESK_PLANNER="1"
+$env:DESK_INCIDENTS_FILE="incidents.demo.json"
+$env:DESK_LLM="0"
+python -m uvicorn app:app
+```
+
+| 现场情况 | 可观察的决策 |
+| --- | --- |
+| 公告生效 | 按服务、位置和时间匹配，直接显示编号 |
+| 公告过期或读取失败 | 继续检索，读取失败会单独记录 |
+| 投影方式不清楚 | 追问有线或无线，用户选择后限制可引用的手册 |
+| 首次检索失败 | 有明确线索时，使用预设术语重查一次 |
+| 没有新证据 | 不重复推荐看过的手册，提示用户补充信息或转人工 |
+
+`DESK_PLANNER=1` 启用此流程，默认仍走原路径。公告源是可选的本地 JSON 快照，格式见 [模拟公告](incidents.demo.json)。文件最大 64 KiB，起止时间为 Unix 秒，包含开始时刻、排除结束时刻。仅检查用户所在位置的对应服务。更换数据时请使用独立文件，勿提交内部公告。
+
+**执行边界**　每次最多五步。程序先做必要的区域公告核对，再按已有证据构造可选动作。离线模式使用固定策略，模型模式每步只允许返回一个已列出的动作。模型看到本项问题、选项、检索状态和候选标题，不能指定文件路径、发明手册正文或提交工单。越权、重复动作或服务超时会切换为本地策略。通过页面运行记录和 `GET /metrics` 查看失败与恢复。
+
+**DeepSeek 接入**　按 [官方文档](https://api-docs.deepseek.com/zh-cn/) 在本地环境配置 `DEEPSEEK_API_KEY`，另设 `AGENT_PROVIDER=deepseek`、`DESK_PLANNER=1`、`DESK_LLM=1`。多事项专员额外需要 `DESK_TEAM_LLM=1`。适配器固定使用官方地址和 `deepseek-flash`，禁用思考模式，使用 JSON 输出。每个分支每轮至多一次字段提取和三次规划请求。真实调用可能收费，只发送允许外发的内容。这里的接口测试使用模拟响应，七条演示使用离线策略。
+
+[复现脚本](evaluate_plan.py) · [恢复与权限测试](tests/test_planner.py) · [完整轨迹](plan-results.json)
 
 ## 公开工单分派
 
@@ -89,7 +120,7 @@ flowchart LR
 - [分派器](team.py)通过 LangGraph Send 并行调用同一个服务子图的独立实例。每个实例仅接收序号、当前分句和服务类别。五个领域共享流程实现，各自使用对应的字段表、主题和手册过滤条件。网络与会议音频也可单独分派。
 - 首轮不读取设备偏好。核验器检查字段来源、手册主题、原文与草稿类型。同一分句包含多个领域或无法识别时提示拆分。单项失败不阻断其他事项。初始分派不写工单。
 - `POST /team` 接收 `{"text":"打印机离线；申请安装 Visio"}`。响应的 `items[].state` 可直接用于现有 `/chat`、`/draft` 和 `/confirm`。无法处理的分句返回 error，不发放会话。
-- 默认使用本地规则、检索与状态图。要让专员调用模型，需要同时设置 `DESK_LLM=1`、`DESK_TEAM_LLM=1` 并配置服务凭据。一次批次最多 4 个并行分支，每项首轮最多 1 次字段提取和 1 次手册选择。只发送允许外发的样例。协作模式的模型边界使用模拟响应测试。
+- 默认使用本地规则、检索与状态图。要让专员调用模型，需要同时设置 `DESK_LLM=1`、`DESK_TEAM_LLM=1` 并配置服务凭据。一次批次最多 4 个并行分支，未启用规划时，每项首轮最多 1 次字段提取和 1 次手册选择。只发送允许外发的样例。协作模式的模型边界使用模拟响应测试。
 
 ### 比较分派效果
 
@@ -278,7 +309,7 @@ python benchmark.py .models/bge
 | `search_guides` | query | 最多返回 3 篇公开演示手册 |
 | `read_guide` | doc_id | 只按内置编号读手册，不能访问会话或提交工单 |
 
-网页服务直接调用共享检索器，不需要额外运行 MCP。启用模型时，`cite_guide` 使用 Chat Completions 的函数调用协议。程序只接受 1 次调用且编号必须来自当前候选集，允许模型选择 NONE。非法工具名、未知编号或超时回退至本地排序，正文始终来自手册。模型没有提交权限。
+网页服务直接调用共享检索器，不需要额外运行 MCP。未启用规划的模型模式中，`cite_guide` 使用 Chat Completions 的函数调用协议。程序只接受 1 次调用且编号必须来自当前候选集，允许模型选择 NONE。非法工具名、未知编号或超时回退至本地排序，正文始终来自手册。模型没有提交权限。
 
 ### 容器启动
 
@@ -293,7 +324,7 @@ docker run --rm -p 127.0.0.1:8000:8000 -v itsupport-data:/data itsupport
 
 ## 可选模型与部署边界
 
-设置环境变量 `DESK_LLM=1`、`AGENT_BASE_URL`（含 API 前缀）、`AGENT_MODEL`、`AGENT_API_KEY`，重启后可用兼容 Chat Completions 的 JSON 输出接口提取意图和字段。只接受原消息中出现的字段值。模型接口不可用时回退到本地规则。开启后会向配置的服务发送当前消息、有限历史片段、主题和候选手册。工具选择要求服务支持 tools 与 tool_choice，测试采用模拟服务响应，请仅使用允许外发的演示数据。
+设置环境变量 `DESK_LLM=1`、`AGENT_BASE_URL`（含 API 前缀）、`AGENT_MODEL`、`AGENT_API_KEY`，重启后可用兼容 Chat Completions 的 JSON 输出接口提取意图和字段。只接受原消息中出现的字段值。模型接口不可用时回退到本地规则。开启后会向配置的服务发送当前消息、有限历史片段、主题和候选手册。未启用规划时，工具选择要求服务支持 tools 与 tool_choice，测试采用模拟服务响应，请仅使用允许外发的演示数据。
 
 配置上述模型环境后，`python live_eval.py extract` 和 `python live_eval.py cite` 分别发送一次固定示例，请求上限各为 500 和 100 个生成 token，不会创建工单。[本次实测](live-results.json)中，GLM-4.7-Flash 正确提取会议室和型号，手册引用请求返回 HTTP 429。GLM-4.5-Flash 通过 cite_guide 选中 AV-01。自动化回归仍使用模拟响应，无需访问外部模型。
 

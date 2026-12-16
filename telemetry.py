@@ -26,6 +26,14 @@ class Metrics:
                 "no_match",
                 "recall_device",
                 "draft",
+                "plan",
+                "incident_match",
+                "status_unavailable",
+                "route_unavailable",
+                "search_unavailable",
+                "refine",
+                "planner_fallback",
+                "handoff",
             ):
                 if step in state["trace"]:
                     self.counts[step] += 1

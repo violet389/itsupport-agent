@@ -1,0 +1,127 @@
+{
+  "mode": "offline synthetic scenarios",
+  "tickets_created": 0,
+  "records": [
+    {
+      "case": "active_incident",
+      "phase": "guide",
+      "trace": [
+        "supervisor",
+        "network",
+        "route",
+        "validate",
+        "plan",
+        "status",
+        "incident_match",
+        "review"
+      ],
+      "sources": [],
+      "reply": "该位置已有相关故障公告 DEMO-7。请先关注恢复通知。如需单独跟进，可选择转人工。"
+    },
+    {
+      "case": "expired_incident",
+      "phase": "guide",
+      "trace": [
+        "supervisor",
+        "network",
+        "route",
+        "validate",
+        "plan",
+        "status",
+        "no_incident",
+        "search",
+        "found",
+        "guide:NET-01",
+        "review"
+      ],
+      "sources": [
+        "NET-01"
+      ],
+      "reply": "检查飞行模式并确认选中了办公网络。记录出错时间与系统提示，勿在工单中填写密码。 若仍有问题，可以转人工。"
+    },
+    {
+      "case": "explicit_escalation",
+      "phase": "draft",
+      "trace": [
+        "route",
+        "validate",
+        "draft"
+      ],
+      "sources": [],
+      "reply": "已生成草稿，确认后才会创建工单。"
+    },
+    {
+      "case": "uncertain_connection",
+      "phase": "clarify",
+      "trace": [
+        "route",
+        "validate",
+        "plan",
+        "status",
+        "no_incident",
+        "search",
+        "found",
+        "clarify"
+      ],
+      "sources": [],
+      "reply": "请确认投影方式，选择「有线连接」或「无线投屏」，也可以转人工。"
+    },
+    {
+      "case": "wireless_selected",
+      "phase": "guide",
+      "trace": [
+        "route",
+        "validate",
+        "plan",
+        "status",
+        "no_incident",
+        "search",
+        "found",
+        "guide:AV-02"
+      ],
+      "sources": [
+        "AV-02"
+      ],
+      "reply": "确认电脑与接收器位于同一办公网络，在接收器上查看会议室名称，再重新搜索投屏设备。 若仍有问题，可以转人工。"
+    },
+    {
+      "case": "avoid_repeat",
+      "phase": "guide",
+      "trace": [
+        "route",
+        "validate",
+        "plan",
+        "status",
+        "no_incident",
+        "search",
+        "empty",
+        "refine",
+        "empty",
+        "handoff",
+        "abstain"
+      ],
+      "sources": [],
+      "reply": "没有足够的手册证据。请补充现象或选择转人工，确认后才会提交工单。"
+    },
+    {
+      "case": "retry_with_approved_terms",
+      "phase": "guide",
+      "trace": [
+        "route",
+        "validate",
+        "plan",
+        "status",
+        "no_incident",
+        "search",
+        "search_unavailable",
+        "refine",
+        "found",
+        "guide:AV-01"
+      ],
+      "sources": [
+        "AV-01"
+      ],
+      "reply": "检查投影仪的输入源是否和连接线一致。在 Windows 按 Win + P 选择复制，在 macOS 的显示器设置中选择镜像。 若仍有问题，可以转人工。"
+    }
+  ]
+}

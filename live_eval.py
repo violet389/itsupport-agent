@@ -2,12 +2,11 @@
 
 import argparse
 import json
-import os
 import time
 
 import httpx
 
-from model import ask
+from model import ask, settings
 from prompts import EXTRACT, VERSION, routing_input
 from toolbox import KB, choose
 from workflow import SERVICE
@@ -15,7 +14,7 @@ from workflow import SERVICE
 
 def check(case):
     result = {
-        "model": os.environ["AGENT_MODEL"],
+        "model": settings()[1],
         "case": case,
         "version": VERSION,
         "ok": False,

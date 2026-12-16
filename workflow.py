@@ -9,8 +9,9 @@ import httpx
 from langgraph.graph import END, START, StateGraph
 
 from model import ask
+from planner import resolve
 from prompts import EXTRACT, routing_input
-from routing import hints
+from routing import classify, hints
 from toolbox import KB, choose
 
 SERVICE = {
@@ -65,7 +66,17 @@ def route(s):
     topic = s.get("topic")
     fields = s.get("fields", {}).copy()
     trace = ["route"]
-    hits = KB.lookup(text)
+    try:
+        hits = [] if topic else KB.lookup(text)
+    except (RuntimeError, ValueError, OSError):
+        if os.getenv("DESK_PLANNER") != "1":
+            raise
+        trace.append("route_unavailable")
+        hits = []
+        try:
+            topic = classify(text).topic
+        except (RuntimeError, ValueError, OSError):
+            topic = None
     if not topic and hits:
         words = tokens_for_routing(text, hits[0])
         semantic_match = hits[0].get("cosine", 0) >= 0.55 and (
@@ -196,6 +207,8 @@ def collect(s):
 
 
 def retrieve(s):
+    if os.getenv("DESK_PLANNER") == "1":
+        return resolve(s, model_enabled(s))
     seen = s.get("guides_seen", [])
     query = s["issue"]
     if s.get("followup"):

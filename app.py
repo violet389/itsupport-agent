@@ -115,6 +115,7 @@ def make_app(db):
             c.execute("SELECT 1 FROM sessions LIMIT 1")
         return {
             "status": "ok",
+            "planner_enabled": os.getenv("DESK_PLANNER") == "1",
             "encoder": "bge-small-zh-v1.5" if KB.semantic else "hash",
             "prompt_version": VERSION,
             "model_enabled": os.getenv("DESK_LLM") == "1",
