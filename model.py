@@ -22,7 +22,7 @@ def ask(system, payload, budget=500):
             ],
             "response_format": {"type": "json_object"},
         },
-        timeout=60,
+        timeout=12,
     )
     result.raise_for_status()
     body = result.json()

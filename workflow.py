@@ -9,9 +9,9 @@ import httpx
 from langgraph.graph import END, START, StateGraph
 
 from model import ask
-from search import Search
+from prompts import EXTRACT, routing_input
+from toolbox import KB, choose
 
-KB = Search()
 SERVICE = {
     "projector": ("投影仪报修", ["会议室", "型号"]),
     "printer": ("打印机报修", ["位置", "编号"]),
@@ -28,10 +28,15 @@ class State(TypedDict, total=False):
     fields: dict
     phase: str
     sources: list
+    guides_seen: list
+    followup: bool
     reply: str
     trace: list
     draft: dict
     escalate: bool
+    turns: list
+    preferences: dict
+    recalled: dict
 
 
 def route(s):
@@ -59,9 +64,8 @@ def route(s):
     if os.getenv("DESK_LLM") == "1":
         try:
             result, _ = ask(
-                "Extract a topic from the allowed topics, or unknown. Extract literal fields from "
-                "the message only. Return JSON {topic:string,fields:object}. Never perform actions.",
-                {"topics": SERVICE, "message": text, "previous_topic": topic},
+                EXTRACT,
+                routing_input(s, SERVICE, topic),
             )
             if not topic and result.get("topic") in SERVICE:
                 topic = result["topic"]
@@ -101,6 +105,18 @@ def route(s):
         product = re.search("Office|Visio|Excel", text, re.I)
         if product:
             fields["软件"] = product[0]
+    # Only re-use details when the user explicitly selects the remembered device.
+    recalled = (
+        s.get("preferences", {}).get(topic, {})
+        if not s.get("topic")
+        else s.get("recalled", {})
+    )
+    if text == "使用已存设备" and recalled:
+        fields = {**recalled, **fields}
+        trace.append("recall_device")
+        recalled = {}
+    if all(k in fields for k in labels):
+        recalled = {}
     escalate = s.get("escalate", False) or any(
         w in text
         for w in (
@@ -115,9 +131,11 @@ def route(s):
     )
     return {
         "topic": topic,
+        "recalled": recalled,
         "fields": fields,
         "trace": trace,
         "phase": "routed",
+        "followup": s.get("phase") == "guide",
         "issue": s.get("issue", text),
         "escalate": escalate,
     }
@@ -150,20 +168,46 @@ def collect(s):
 
 
 def retrieve(s):
-    hits = KB.lookup(s["issue"], s["topic"], k=1)
+    seen = s.get("guides_seen", [])
+    query = s["issue"]
+    if s.get("followup"):
+        query += " " + s["text"]
+    hits = [hit for hit in KB.lookup(query, s["topic"], k=3) if hit["id"] not in seen]
     if not hits:
         return {
             "sources": [],
             "phase": "guide",
-            "reply": "没有找到匹配的手册。请选择转人工，或结束会话。",
+            "reply": "未找到其他匹配的手册，请补充故障现象或选择转人工。",
             "trace": s["trace"] + ["no_match"],
         }
     ref = hits[0]
+    trace = s["trace"] + ["retrieve"]
+    if os.getenv("DESK_LLM") == "1":
+        try:
+            ref = choose(query, hits)
+            trace.append("cite_guide")
+        except (
+            KeyError,
+            TypeError,
+            IndexError,
+            AttributeError,
+            ValueError,
+            httpx.HTTPError,
+        ):
+            trace.append("tool_fallback")
+    if not ref:
+        return {
+            "sources": [],
+            "phase": "guide",
+            "reply": "手册证据不足。可转人工核对。",
+            "trace": trace + ["abstain"],
+        }
     return {
-        "sources": hits,
+        "sources": [ref],
+        "guides_seen": seen + [ref["id"]],
         "phase": "guide",
         "reply": ref["steps"] + " 若仍有问题，可以转人工。",
-        "trace": s["trace"] + ["retrieve", ref["id"]],
+        "trace": trace + [ref["id"]],
     }
 
 
@@ -173,7 +217,7 @@ def draft(s):
         "type": SERVICE[s["topic"]][0],
         "issue": s["issue"],
         "fields": s["fields"],
-        "guides": [x["id"] for x in s.get("sources", [])],
+        "guides": s.get("guides_seen", []),
         "feedback": s["text"],
     }
     return {

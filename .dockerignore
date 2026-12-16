@@ -1,0 +1,5 @@
+*
+!*.py
+!kb.json
+!index.html
+!requirements.txt

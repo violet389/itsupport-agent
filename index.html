@@ -18,6 +18,7 @@ main{width:min(1050px,94%);margin:4vh auto}header,form,.bar{display:flex;gap:12p
 </section>
 <aside><h2>处理进度</h2><pre id="stage">等待提问</pre><hr>
 <h2>参考手册</h2><pre id="refs">暂无引用</pre><hr>
+<h2>设备记忆</h2><small id="device">默认不保存，主动记住后保留 30 天。</small><div class="bar"><button id="save" hidden>记住设备</button><button id="forget" hidden>清除记忆</button></div><hr>
 <h2>工单</h2><pre id="ticket">尚未生成</pre><small>本地演示 · 请勿输入真实身份信息或密码</small></aside></div>
 <footer>DESKFLOW　 /　 LangGraph　 +　 FAISS　 +　 SQLite</footer></main>
 <script>
@@ -38,9 +39,31 @@ function buttons(options){
   }
 }
 const examples={projector:'会议室=A301 型号=PX8',printer:'位置=二楼 编号=P02',audio:'位置=B208',network:'位置=三楼',software:'软件=Visio 用途=绘制流程图'}
+const headers=()=>({'Content-Type':'application/json',...(localStorage.deviceKey?{'X-Device-Key':localStorage.deviceKey}:{})})
+function memoryUI(){
+  $('save').hidden=!(state.topic && state.topic!=='software' && ['guide','draft'].includes(state.phase))
+  $('forget').hidden=!localStorage.deviceKey
+  $('device').textContent=localStorage.deviceKey?'本浏览器已启用设备记忆，有效期 30 天。':'仅在点击后保存设备字段 30 天。共享设备请勿开启。'
+}
+async function updateMemory(save){
+  if(busy)return
+  busy=true
+  try{
+    const res=await fetch('/memory',{method:save?'POST':'DELETE',headers:headers(),
+      body:save?JSON.stringify({session:state.session,version:state.version}):undefined})
+    if(!res.ok)throw Error()
+    if(save)localStorage.deviceKey=(await res.json()).key
+    else localStorage.removeItem('deviceKey')
+    memoryUI()
+    bubble(save?'设备信息已记住。下次报修可选择使用。':'已清除设备记忆。不会删除现有工单或会话。')
+    if(!save && state.phase==='collect')buttons([['填入示例信息',examples[state.topic]],['取消','取消']])
+  }catch{bubble('设备记忆更新失败，请重试。')}finally{busy=false}
+}
+$('save').onclick=()=>updateMemory(true)
+$('forget').onclick=()=>updateMemory(false)
 function reset(){
   if(busy)return
-  state={};$('feed').replaceChildren();$('query').value=''
+  state={};memoryUI();$('feed').replaceChildren();$('query').value=''
   $('stage').textContent='等待提问';$('refs').textContent='暂无引用';$('ticket').textContent='尚未生成'
   bubble('你好，我可以协助排查办公设备故障或申请软件。')
   buttons([['投影仪无法连接','投影仪无法连接'],['打印机离线','打印机离线'],['申请软件','申请安装 Visio']])
@@ -52,23 +75,27 @@ async function send(text,confirm=false){
   bubble(confirm?'确认提交':text,true)
   document.querySelectorAll('button').forEach(b=>b.disabled=true)
   try{
-    const res=await fetch(confirm?'/confirm':'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    const res=await fetch(confirm?'/confirm':'/chat',{method:'POST',headers:headers(),body:JSON.stringify(body)})
     const output=await res.json()
     if(!res.ok)throw Error(typeof output.detail==='string'?output.detail:'请检查输入')
     if(confirm){
       $('ticket').textContent='已创建 #'+output.ticket
-      $('stage').textContent='done'
+      $('stage').textContent='done';state.phase='done';memoryUI()
       bubble('工单 #'+output.ticket+' 已创建。');buttons([]);return
     }
-    state=output
+    state=output;memoryUI()
     bubble(state.reply)
-    $('stage').textContent=state.phase+'\n'+state.trace.join(' → ')
+    $('stage').textContent=state.phase+'\n'+state.trace.join(' → ')+' · '+state.diagnostics.duration_ms+' ms'
     $('refs').textContent=(state.sources||[]).map(s=>s.id+'  '+s.title).join('\n')||'暂无引用'
     const d=state.draft
-    $('ticket').textContent=d?.request?[d.type,d.issue,...Object.entries(d.fields).map(x=>x.join('  ')),d.feedback].join('\n'):'尚未生成'
+    $('ticket').textContent=d?.request?[d.type,d.issue,'已查手册 '+(d.guides.join(' / ')||'无'),...Object.entries(d.fields).map(x=>x.join('  ')),d.feedback].join('\n'):'尚未生成'
     if(state.phase==='draft')buttons([['确认提交',null],['取消','取消']])
-    else if(state.phase==='guide')buttons([['仍未解决，转人工','仍未解决，转人工'],['已解决','已解决']])
-    else if(state.phase==='collect')buttons([['填入示例信息',examples[state.topic]],['取消','取消']])
+    else if(state.phase==='guide')buttons([['补查其他方案','补查其他方案'],['仍未解决，转人工','仍未解决，转人工'],['已解决','已解决']])
+    else if(state.phase==='collect'){
+      const opts=[['填入示例信息',examples[state.topic]],['取消','取消']]
+      if(Object.keys(state.recalled||{}).length)opts.unshift(['使用已存设备 '+Object.values(state.recalled).join(' / '),'使用已存设备'])
+      buttons(opts)
+    }
     else buttons([])
   }catch(e){bubble('请求未完成。'+e.message+'，请重试或重新开始。')}
   finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}
