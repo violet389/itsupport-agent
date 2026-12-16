@@ -30,6 +30,7 @@ class State(TypedDict, total=False):
     sources: list
     guides_seen: list
     followup: bool
+    clarifying: bool
     reply: str
     trace: list
     draft: dict
@@ -59,7 +60,14 @@ def route(s):
     hits = KB.lookup(text)
     if not topic and hits:
         words = tokens_for_routing(text, hits[0])
-        if words:
+        semantic_match = hits[0].get("cosine", 0) >= 0.55 and (
+            len(hits) == 1
+            or hits[0]["score"] - hits[1]["score"] >= 0.025
+            or hits[0]["topic"] == hits[1]["topic"]
+        )
+        if words or semantic_match:
+            if semantic_match and not words:
+                trace.append("semantic_route")
             topic = hits[0]["topic"]
     if os.getenv("DESK_LLM") == "1":
         try:
@@ -136,6 +144,7 @@ def route(s):
         "trace": trace,
         "phase": "routed",
         "followup": s.get("phase") == "guide",
+        "clarifying": s.get("phase") == "clarify",
         "issue": s.get("issue", text),
         "escalate": escalate,
     }
@@ -173,6 +182,27 @@ def retrieve(s):
     if s.get("followup"):
         query += " " + s["text"]
     hits = [hit for hit in KB.lookup(query, s["topic"], k=3) if hit["id"] not in seen]
+    if (
+        s["topic"] == "projector"
+        and not seen
+        and len(hits) == 2
+        and "cosine" in hits[0]
+        and hits[0]["score"] - hits[1]["score"] < 0.015
+    ):
+        preferred = (
+            {"有线连接": "AV-01", "无线投屏": "AV-02"}.get(s["text"])
+            if s.get("clarifying")
+            else None
+        )
+        if not preferred:
+            return {
+                "phase": "clarify",
+                "sources": [],
+                "trace": s["trace"] + ["clarify_connection"],
+                "reply": "请确认投影方式，选择「有线连接」或「无线投屏」，也可以转人工。",
+            }
+        hits = [h for h in hits if h["id"] == preferred]
+        query += " " + s["text"]
     if not hits:
         return {
             "sources": [],

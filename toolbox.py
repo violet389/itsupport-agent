@@ -6,10 +6,21 @@ import os
 import httpx
 from pydantic import BaseModel, ConfigDict
 
+from model import provider_options
 from prompts import CHOOSE
 from search import Search
 
-KB = Search()
+
+def load_index():
+    folder = os.getenv("DESK_BGE_DIR")
+    if not folder:
+        return Search()
+    from semantic import BGE
+
+    return Search(BGE(folder), semantic=True)
+
+
+KB = load_index()
 
 
 class Citation(BaseModel):
@@ -40,6 +51,7 @@ def choose(issue, hits):
         "issue": issue[:400],
         "guides": [{k: h[k] for k in ("id", "title", "steps")} for h in hits],
     }
+    options = provider_options(os.environ["AGENT_MODEL"])
     res = httpx.post(
         os.environ["AGENT_BASE_URL"].rstrip("/") + "/chat/completions",
         headers={"Authorization": "Bearer " + os.environ["AGENT_API_KEY"]},
@@ -52,9 +64,12 @@ def choose(issue, hits):
                 {"role": "user", "content": json.dumps(context, ensure_ascii=False)},
             ],
             "tools": [tool],
-            "tool_choice": {"type": "function", "function": {"name": "cite_guide"}},
+            **options,
+            "tool_choice": "auto"
+            if options
+            else {"type": "function", "function": {"name": "cite_guide"}},
         },
-        timeout=12,
+        timeout=30,
     )
     res.raise_for_status()
     calls = res.json()["choices"][0]["message"]["tool_calls"]

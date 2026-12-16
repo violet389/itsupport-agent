@@ -12,6 +12,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 import memory
 from prompts import VERSION
+from telemetry import Metrics
+from toolbox import KB
 from workflow import agent
 
 
@@ -34,7 +36,13 @@ class Confirm(BaseModel):
 
 
 def make_app(db):
-    api = FastAPI(title="DeskFlow · IT Service Desk")
+    api = FastAPI(title="ITSupport Agent · IT Service Desk")
+
+    metrics = Metrics()
+
+    @api.get("/metrics")
+    def stats():
+        return metrics.snapshot()
 
     @contextmanager
     def connect():
@@ -75,6 +83,7 @@ def make_app(db):
             c.execute("SELECT 1 FROM sessions LIMIT 1")
         return {
             "status": "ok",
+            "encoder": "bge-small-zh-v1.5" if KB.semantic else "hash",
             "prompt_version": VERSION,
             "model_enabled": os.getenv("DESK_LLM") == "1",
         }
@@ -143,6 +152,7 @@ def make_app(db):
                     raise HTTPException(409, "会话已更新")
             else:
                 c.execute("INSERT INTO sessions VALUES (?,1,?)", (sid, payload))
+        metrics.chat(new)
         return {"session": sid, "version": version + 1, **new, "recalled": recalled}
 
     @api.post("/confirm")
@@ -154,6 +164,7 @@ def make_app(db):
                 (command.session, command.request),
             ).fetchone()
             if old:
+                metrics.confirm(True)
                 return {"ticket": old[0], "replayed": True}
             _, state = load(c, command.session)
             draft = state.get("draft", {})
@@ -172,7 +183,8 @@ def make_app(db):
                 "UPDATE sessions SET state=?, version=version+1 WHERE id=?",
                 (json.dumps(state), command.session),
             )
-            return {"ticket": row.lastrowid, "replayed": False}
+        metrics.confirm(False)
+        return {"ticket": row.lastrowid, "replayed": False}
 
     return api
 

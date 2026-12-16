@@ -36,7 +36,7 @@ def prepare(client):
 
 
 def test_home(client):
-    assert "DeskFlow" in client.get("/").text
+    assert "ITSupport Agent" in client.get("/").text
 
 
 def test_confirmation_and_replay(client, tmp_path):

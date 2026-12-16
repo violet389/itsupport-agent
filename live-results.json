@@ -1,0 +1,28 @@
+{
+  "scope": "Fixed public examples only. One request per row. No session database or ticket creation.",
+  "requests": [
+    {
+      "model": "glm-4.7-flash",
+      "case": "extract",
+      "version": "desk-2.0",
+      "ok": true,
+      "completion_tokens": 38,
+      "ms": 1125
+    },
+    {
+      "model": "glm-4.7-flash",
+      "case": "cite",
+      "version": "desk-2.0",
+      "ok": false,
+      "http_status": 429,
+      "ms": 235
+    },
+    {
+      "model": "glm-4.5-flash",
+      "case": "cite",
+      "version": "desk-2.0",
+      "ok": true,
+      "ms": 1281
+    }
+  ]
+}

@@ -1,12 +1,14 @@
-# DeskFlow · 企业 IT 服务台智能体
+# ITSupport Agent · 企业 IT 智能服务助手
 
-[![Tests](https://github.com/violet389/deskflow-agent/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/violet389/deskflow-agent/actions/workflows/tests.yml)
+[![Tests](https://github.com/violet389/itsupport-agent/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/violet389/itsupport-agent/actions/workflows/tests.yml)
 
 **先查手册，再按需转人工。** 让员工在一个页面完成问题描述、信息补充、查阅建议和工单确认。可选模型只负责字段提取与手册选择，工单写入由用户单独确认。
 
 [自动化测试](.github/workflows/tests.yml) · [工作流](workflow.py) · [检索器](search.py) · [事务与 API](app.py) · [场景测试](tests/test_desk.py) · [评测明细](evaluation.json)
 
-**新版演示**　[跨会话设备记忆](memory.py) · [提示词与上下文](prompts.py) · [受限工具调用](toolbox.py) · [MCP 服务](desk_mcp.py) · [集成测试](tests/test_agent.py)
+**检索与模型实测**　[30 条查询 × 3 种检索策略](retrieval-results.json) · [接近分数时的追问测试](tests/test_clarify.py) · [GLM 请求记录](live-results.json)
+
+**工作流细节**　[跨会话设备记忆](memory.py) · [提示词与上下文](prompts.py) · [受限工具调用](toolbox.py) · [MCP 服务](desk_mcp.py) · [集成测试](tests/test_agent.py)
 
 ## 本地运行
 
@@ -90,8 +92,34 @@ python -m pytest -q
 python evaluate.py
 ```
 
-- 26 项测试覆盖检索、跨会话隔离、用户取消、并发确认、旧版本、模型超时与虚构字段过滤。5 个并发确认请求仅插入一条记录，其余 4 次返回同一编号。
+- 35 项测试覆盖检索、跨会话隔离、用户取消、并发确认、旧版本、模型超时与虚构字段过滤。5 个并发确认请求仅插入一条记录，其余 4 次返回同一编号。
 - [12 条手写查询](evaluate.py) 在 6 篇内置手册中首位命中 12 条。查询与手册共享关键词，规模小，结果只用于回归检查。可在 [evaluation.json](evaluation.json) 逐条复核。
+
+## 口语描述能否找到手册
+
+6 篇内置手册，按标题与关键词建索引。原有 12 条查询大多直接包含关键词，因此另写了 [18 条口语描述](paraphrases.json)，每篇手册 3 条。保持文档和查询不变，只切换检索策略。
+
+| 检索方式 | 原始首位命中 | 口语首位命中 | 口语 MRR@3 |
+| --- | ---: | ---: | ---: |
+| BM25 + 哈希向量 + RRF | 12/12 | 11/18 | 0.7593 |
+| BM25 + BGE + RRF | 12/12 | 12/18 | 0.8241 |
+| BM25 + BGE + 分数重排 | 12/12 | 16/18 | 0.9444 |
+
+[逐条排名](retrieval-results.json)包含未命中样例。MRR@3 对前三名内的正确手册取排名倒数，未进入前三记零。重排使用 80% 余弦分数和 20% 归一化 RRF 分数。阈值和权重在这组开发样例上选择，结果仅描述小型知识库的排序表现，未测生产工单解决率。
+
+**从错例到追问**　“接上视频线后墙上什么也没有”和“不接线想把手机画面传到电视上，列表是空的”都把正确手册排在第二。BGE 模式下，首次查到两份投影手册且分差小于 0.015 时，助手会先问连接方式。两条样例分别选择有线、无线后会引用 AV-01、AV-02。上表保留追问前的结果。
+
+### 本地复现
+
+```bash
+python -m pip install -r requirements-semantic.txt
+python semantic.py .models/bge
+python benchmark.py .models/bge
+```
+
+下载脚本固定[中文 BGE 的 ONNX 版本](https://huggingface.co/Xenova/bge-small-zh-v1.5/tree/75c43b069aac4d136ba6bc1122f995fedcfd2781)，下载和加载时校验 SHA-256。使用 CPU 推理，最多 128 个 token，取首位置向量并做 L2 归一化。测试环境为 ONNX Runtime 1.23.2 和 tokenizers 0.23.3。
+
+运行服务前设置 `DESK_BGE_DIR=.models/bge` 即可切换，PowerShell 使用 `$env:DESK_BGE_DIR=".models/bge"`。查看 `GET /health` 的 encoder 字段确认。未配置时保留轻量离线版本，显式配置但文件损坏时拒绝启动。
 
 ## 工具与服务集成
 
@@ -107,15 +135,19 @@ python evaluate.py
 ### 容器启动
 
 ```bash
-docker build -t deskflow .
-docker run --rm -p 127.0.0.1:8000:8000 -v deskflow-data:/data deskflow
+docker build -t itsupport .
+docker run --rm -p 127.0.0.1:8000:8000 -v itsupport-data:/data itsupport
 ```
+
+也可以用 `docker compose up --build` 启动默认离线版，仅绑定本机端口，数据库保存在命名卷。通过 `GET /metrics` 查看本进程成功处理的会话轮数、模型与工具回退次数、澄清、建单和重放次数，以及最近 256 次成功对话处理的 P95 毫秒数。统计不存文本和会话 ID，进程重启后清零。
 
 通过 `GET /health` 检查 SQLite 读取和提示词版本。接口 diagnostics 包含处理耗时、上下文长度和模型开关。保存设备时向 `POST /memory` 发送当前 session 和 version，后续请求使用返回的 key 设置 `X-Device-Key`。通过 `DELETE /memory` 清除这个凭据对应的偏好。
 
 ## 可选模型与部署边界
 
 设置环境变量 `DESK_LLM=1`、`AGENT_BASE_URL`（含 API 前缀）、`AGENT_MODEL`、`AGENT_API_KEY`，重启后可用兼容 Chat Completions 的 JSON 输出接口提取意图和字段。只接受原消息中出现的字段值。模型接口不可用时回退到本地规则。开启后会向配置的服务发送当前消息、有限历史片段、主题和候选手册。工具选择要求服务支持 tools 与 tool_choice，测试采用模拟服务响应，请仅使用允许外发的演示数据。
+
+配置上述模型环境后，`python live_eval.py extract` 和 `python live_eval.py cite` 分别发送一次固定示例，请求上限各为 500 和 100 个生成 token，不会创建工单。[本次实测](live-results.json)中，GLM-4.7-Flash 正确提取会议室和型号，手册引用请求返回 HTTP 429。GLM-4.5-Flash 通过 cite_guide 选中 AV-01。自动化回归仍使用模拟响应，无需访问外部模型。
 
 `DESK_DB` 可更换数据库路径。默认使用当前目录的 desk.db。此项目用于本地演示，未接入公司账号、真实 ITSM 或外部通知。会话 ID 是随机凭据，不能替代生产环境的身份验证。请勿输入真实隐私信息或直接暴露到公网。
 
@@ -125,4 +157,4 @@ docker run --rm -p 127.0.0.1:8000:8000 -v deskflow-data:/data deskflow
 
 ## 持续集成
 
-每次推送或发起拉取请求时，[GitHub Actions](https://github.com/violet389/deskflow-agent/actions/workflows/tests.yml) 在 Ubuntu 上分别使用 Python 3.10 和 3.12 运行测试。测试覆盖知识库检索、服务台对话、取消和并发确认。测试无需模型密钥，工作流只有仓库内容读取权限。
+每次推送或发起拉取请求时，[GitHub Actions](https://github.com/violet389/itsupport-agent/actions/workflows/tests.yml) 在 Ubuntu 上分别使用 Python 3.10 和 3.12 运行测试。测试覆盖知识库检索、服务台对话、取消和并发确认。测试无需模型密钥，工作流只有仓库内容读取权限。

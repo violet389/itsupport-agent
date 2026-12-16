@@ -4,7 +4,7 @@ from mcp.server.fastmcp import FastMCP
 
 from toolbox import KB, guide
 
-server = FastMCP("DeskFlow manuals")
+server = FastMCP("ITSupport Agent manuals")
 
 
 @server.tool()

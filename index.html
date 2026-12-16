@@ -2,13 +2,13 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DeskFlow · IT 服务台</title>
+<title>ITSupport Agent · 企业 IT 智能服务助手</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#1a3443;font:15px/1.65 system-ui,"Microsoft Yahei",sans-serif}
 main{width:min(1050px,94%);margin:4vh auto}header,form,.bar{display:flex;gap:12px;align-items:center}header{justify-content:space-between;margin:0 0 24px}b{font-size:22px;letter-spacing:-.6px}small{color:#50697c}h1{font-size:26px;margin:0 0 6px}h2{font-size:15px;color:#206861;margin:0 0 12px}.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(250px,1fr);gap:20px}section,aside{background:white;border:1px solid #d9e3e9;border-radius:18px;padding:24px}aside{background:#f9fbfc}button,input{font:inherit;background:white;color:inherit;border:1px solid #c6d7e0;border-radius:10px;padding:8px 14px}input{min-width:0;flex:1}button{cursor:pointer}button:hover{border-color:teal}button:disabled{opacity:.5;cursor:wait}.cta{color:white;background:#10665a;border:1px solid #10665a}#feed{height:42vh;overflow:auto;padding:12px 4px}article{padding:12px 15px;border-radius:14px;white-space:pre-wrap;background:#f1f5f8;width:fit-content;max-width:92%;margin:0 0 12px;overflow-wrap:anywhere}.self{margin-left:auto;background:#dbf2eb}.bar{flex-wrap:wrap;gap:8px;margin:14px 0}.bar button{font-size:13px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.8 system-ui;margin:8px 0 20px}hr{border:none;border-top:1px solid #d9e3e9;margin:20px 0}footer{font-size:12px;color:#607381;margin-top:16px}
 @media(max-width:740px){.layout{grid-template-columns:1fr}section,aside{padding:16px}#feed{height:34vh}}
 </style>
-<main><header><b>DeskFlow <small> / IT 服务台</small></b><button id="reset">新对话</button></header>
+<main><header><b>ITSupport Agent <small> / 企业 IT 智能服务助手</small></b><button id="reset">新对话</button></header>
 <div class="layout"><section>
 <h1>遇到了什么问题？</h1>
 <small>先查阅手册。需要人工处理时，请核对并确认工单。</small>
@@ -20,7 +20,7 @@ main{width:min(1050px,94%);margin:4vh auto}header,form,.bar{display:flex;gap:12p
 <h2>参考手册</h2><pre id="refs">暂无引用</pre><hr>
 <h2>设备记忆</h2><small id="device">默认不保存，主动记住后保留 30 天。</small><div class="bar"><button id="save" hidden>记住设备</button><button id="forget" hidden>清除记忆</button></div><hr>
 <h2>工单</h2><pre id="ticket">尚未生成</pre><small>本地演示 · 请勿输入真实身份信息或密码</small></aside></div>
-<footer>DESKFLOW　 /　 LangGraph　 +　 FAISS　 +　 SQLite</footer></main>
+<footer>ITSUPPORT AGENT　 /　 LangGraph　 +　 FAISS　 +　 SQLite</footer></main>
 <script>
 const $=id=>document.getElementById(id)
 let state={}, busy=false
@@ -91,6 +91,7 @@ async function send(text,confirm=false){
     $('ticket').textContent=d?.request?[d.type,d.issue,'已查手册 '+(d.guides.join(' / ')||'无'),...Object.entries(d.fields).map(x=>x.join('  ')),d.feedback].join('\n'):'尚未生成'
     if(state.phase==='draft')buttons([['确认提交',null],['取消','取消']])
     else if(state.phase==='guide')buttons([['补查其他方案','补查其他方案'],['仍未解决，转人工','仍未解决，转人工'],['已解决','已解决']])
+    else if(state.phase==='clarify')buttons([['有线连接','有线连接'],['无线投屏','无线投屏'],['转人工','转人工']])
     else if(state.phase==='collect'){
       const opts=[['填入示例信息',examples[state.topic]],['取消','取消']]
       if(Object.keys(state.recalled||{}).length)opts.unshift(['使用已存设备 '+Object.values(state.recalled).join(' / '),'使用已存设备'])

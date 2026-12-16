@@ -1,0 +1,918 @@
+{
+  "hash_rrf": {
+    "original": {
+      "n": 12,
+      "hit1": 12,
+      "mrr3": 1.0,
+      "cases": [
+        {
+          "query": "HDMI 无信号",
+          "expected": "AV-01",
+          "top3": [
+            "AV-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "大屏黑屏",
+          "expected": "AV-01",
+          "top3": [
+            "AV-01",
+            "AV-02"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "会议室无线投影搜不到",
+          "expected": "AV-02",
+          "top3": [
+            "AV-02",
+            "AU-01",
+            "AV-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "AirPlay 找不到",
+          "expected": "AV-02",
+          "top3": [
+            "AV-02",
+            "AU-01",
+            "PR-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "打印队列卡住了",
+          "expected": "PR-01",
+          "top3": [
+            "PR-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "打印机离线了",
+          "expected": "PR-01",
+          "top3": [
+            "PR-01",
+            "AU-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "想安装 Visio",
+          "expected": "SW-01",
+          "top3": [
+            "SW-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "申请 Excel 许可证",
+          "expected": "SW-01",
+          "top3": [
+            "SW-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "WiFi 无法上网",
+          "expected": "NET-01",
+          "top3": [
+            "NET-01",
+            "AV-01",
+            "AV-02"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "办公网断网",
+          "expected": "NET-01",
+          "top3": [
+            "NET-01",
+            "SW-01",
+            "AV-02"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "开会麦克风没有声音",
+          "expected": "AU-01",
+          "top3": [
+            "AU-01",
+            "AV-01",
+            "AV-02"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "耳机听不到",
+          "expected": "AU-01",
+          "top3": [
+            "AU-01",
+            "AV-02",
+            "PR-01"
+          ],
+          "rank": 1
+        }
+      ]
+    },
+    "paraphrase": {
+      "n": 18,
+      "hit1": 11,
+      "mrr3": 0.7593,
+      "cases": [
+        {
+          "query": "笔记本插好线了幕布还是一片漆黑",
+          "expected": "AV-01",
+          "top3": [
+            "PR-01",
+            "AV-01"
+          ],
+          "rank": 2
+        },
+        {
+          "query": "接上视频线后墙上什么也没有",
+          "expected": "AV-01",
+          "top3": [
+            "NET-01",
+            "AU-01",
+            "AV-01"
+          ],
+          "rank": 3
+        },
+        {
+          "query": "外接屏幕不亮怎么办",
+          "expected": "AV-01",
+          "top3": [
+            "AV-01",
+            "NET-01",
+            "AV-02"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "隔空播放的列表里没有这间屋子",
+          "expected": "AV-02",
+          "top3": [
+            "PR-01",
+            "AU-01",
+            "AV-01"
+          ],
+          "rank": 0
+        },
+        {
+          "query": "不接线想把手机画面传到电视上，列表是空的",
+          "expected": "AV-02",
+          "top3": [
+            "AV-01",
+            "PR-01",
+            "AV-02"
+          ],
+          "rank": 3
+        },
+        {
+          "query": "无线镜像看不到接收器",
+          "expected": "AV-02",
+          "top3": [
+            "AV-02",
+            "AV-01",
+            "NET-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "按了好多次输出，纸一张也没出来",
+          "expected": "PR-01",
+          "top3": [
+            "PR-01",
+            "AU-01",
+            "AV-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "文件一直在等待，机器不出纸",
+          "expected": "PR-01",
+          "top3": [
+            "PR-01",
+            "SW-01",
+            "AV-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "复印一体机显示脱机",
+          "expected": "PR-01",
+          "top3": [
+            "AV-01",
+            "PR-01",
+            "AU-01"
+          ],
+          "rank": 2
+        },
+        {
+          "query": "想在电脑上装个画图工具",
+          "expected": "SW-01",
+          "top3": [
+            "NET-01",
+            "SW-01",
+            "AV-01"
+          ],
+          "rank": 2
+        },
+        {
+          "query": "找谁开通表格程序的使用权",
+          "expected": "SW-01",
+          "top3": [
+            "SW-01",
+            "AV-02"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "需要一套正版办公套件",
+          "expected": "SW-01",
+          "top3": [
+            "SW-01",
+            "NET-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "公司电脑打不开网页",
+          "expected": "NET-01",
+          "top3": [
+            "PR-01",
+            "NET-01",
+            "AV-02"
+          ],
+          "rank": 2
+        },
+        {
+          "query": "工位上网老掉线",
+          "expected": "NET-01",
+          "top3": [
+            "NET-01",
+            "AV-02"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "笔记本连公司热点总失败",
+          "expected": "NET-01",
+          "top3": [
+            "NET-01",
+            "SW-01",
+            "AV-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "视频通话时对方听不见我讲话",
+          "expected": "AU-01",
+          "top3": [
+            "AU-01",
+            "AV-02",
+            "PR-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "开会收不到我的语音",
+          "expected": "AU-01",
+          "top3": [
+            "AU-01",
+            "AV-02",
+            "PR-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "话筒没反应，别人都听不清我说话",
+          "expected": "AU-01",
+          "top3": [
+            "AU-01",
+            "AV-01",
+            "AV-02"
+          ],
+          "rank": 1
+        }
+      ]
+    }
+  },
+  "bge_rrf": {
+    "original": {
+      "n": 12,
+      "hit1": 12,
+      "mrr3": 1.0,
+      "cases": [
+        {
+          "query": "HDMI 无信号",
+          "expected": "AV-01",
+          "top3": [
+            "AV-01",
+            "AV-02",
+            "NET-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "大屏黑屏",
+          "expected": "AV-01",
+          "top3": [
+            "AV-01",
+            "AV-02"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "会议室无线投影搜不到",
+          "expected": "AV-02",
+          "top3": [
+            "AV-02",
+            "AU-01",
+            "AV-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "AirPlay 找不到",
+          "expected": "AV-02",
+          "top3": [
+            "AV-02",
+            "AU-01",
+            "PR-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "打印队列卡住了",
+          "expected": "PR-01",
+          "top3": [
+            "PR-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "打印机离线了",
+          "expected": "PR-01",
+          "top3": [
+            "PR-01",
+            "AV-02",
+            "AU-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "想安装 Visio",
+          "expected": "SW-01",
+          "top3": [
+            "SW-01",
+            "AV-02"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "申请 Excel 许可证",
+          "expected": "SW-01",
+          "top3": [
+            "SW-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "WiFi 无法上网",
+          "expected": "NET-01",
+          "top3": [
+            "NET-01",
+            "AV-01",
+            "AV-02"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "办公网断网",
+          "expected": "NET-01",
+          "top3": [
+            "NET-01",
+            "SW-01",
+            "AV-02"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "开会麦克风没有声音",
+          "expected": "AU-01",
+          "top3": [
+            "AU-01",
+            "AV-01",
+            "AV-02"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "耳机听不到",
+          "expected": "AU-01",
+          "top3": [
+            "AU-01",
+            "AV-02",
+            "PR-01"
+          ],
+          "rank": 1
+        }
+      ]
+    },
+    "paraphrase": {
+      "n": 18,
+      "hit1": 12,
+      "mrr3": 0.8241,
+      "cases": [
+        {
+          "query": "笔记本插好线了幕布还是一片漆黑",
+          "expected": "AV-01",
+          "top3": [
+            "PR-01",
+            "AV-01"
+          ],
+          "rank": 2
+        },
+        {
+          "query": "接上视频线后墙上什么也没有",
+          "expected": "AV-01",
+          "top3": [
+            "NET-01",
+            "AV-02",
+            "AV-01"
+          ],
+          "rank": 3
+        },
+        {
+          "query": "外接屏幕不亮怎么办",
+          "expected": "AV-01",
+          "top3": [
+            "AV-01",
+            "NET-01",
+            "AV-02"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "隔空播放的列表里没有这间屋子",
+          "expected": "AV-02",
+          "top3": [
+            "PR-01",
+            "AV-02",
+            "AU-01"
+          ],
+          "rank": 2
+        },
+        {
+          "query": "不接线想把手机画面传到电视上，列表是空的",
+          "expected": "AV-02",
+          "top3": [
+            "AV-01",
+            "AV-02",
+            "PR-01"
+          ],
+          "rank": 2
+        },
+        {
+          "query": "无线镜像看不到接收器",
+          "expected": "AV-02",
+          "top3": [
+            "AV-02",
+            "AV-01",
+            "NET-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "按了好多次输出，纸一张也没出来",
+          "expected": "PR-01",
+          "top3": [
+            "PR-01",
+            "AV-01",
+            "AU-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "文件一直在等待，机器不出纸",
+          "expected": "PR-01",
+          "top3": [
+            "PR-01",
+            "AV-02",
+            "AV-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "复印一体机显示脱机",
+          "expected": "PR-01",
+          "top3": [
+            "AV-01",
+            "PR-01",
+            "AV-02"
+          ],
+          "rank": 2
+        },
+        {
+          "query": "想在电脑上装个画图工具",
+          "expected": "SW-01",
+          "top3": [
+            "SW-01",
+            "AV-01",
+            "NET-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "找谁开通表格程序的使用权",
+          "expected": "SW-01",
+          "top3": [
+            "SW-01",
+            "AV-02"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "需要一套正版办公套件",
+          "expected": "SW-01",
+          "top3": [
+            "SW-01",
+            "NET-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "公司电脑打不开网页",
+          "expected": "NET-01",
+          "top3": [
+            "PR-01",
+            "NET-01",
+            "AV-02"
+          ],
+          "rank": 2
+        },
+        {
+          "query": "工位上网老掉线",
+          "expected": "NET-01",
+          "top3": [
+            "NET-01",
+            "AV-02",
+            "PR-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "笔记本连公司热点总失败",
+          "expected": "NET-01",
+          "top3": [
+            "NET-01",
+            "AV-01",
+            "SW-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "视频通话时对方听不见我讲话",
+          "expected": "AU-01",
+          "top3": [
+            "AU-01",
+            "AV-02",
+            "PR-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "开会收不到我的语音",
+          "expected": "AU-01",
+          "top3": [
+            "AU-01",
+            "AV-02",
+            "PR-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "话筒没反应，别人都听不清我说话",
+          "expected": "AU-01",
+          "top3": [
+            "AU-01",
+            "AV-01",
+            "AV-02"
+          ],
+          "rank": 1
+        }
+      ]
+    }
+  },
+  "bge_rerank": {
+    "original": {
+      "n": 12,
+      "hit1": 12,
+      "mrr3": 1.0,
+      "cases": [
+        {
+          "query": "HDMI 无信号",
+          "expected": "AV-01",
+          "top3": [
+            "AV-01",
+            "AV-02",
+            "NET-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "大屏黑屏",
+          "expected": "AV-01",
+          "top3": [
+            "AV-01",
+            "AV-02"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "会议室无线投影搜不到",
+          "expected": "AV-02",
+          "top3": [
+            "AV-02",
+            "AV-01",
+            "AU-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "AirPlay 找不到",
+          "expected": "AV-02",
+          "top3": [
+            "AV-02",
+            "AV-01",
+            "NET-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "打印队列卡住了",
+          "expected": "PR-01",
+          "top3": [
+            "PR-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "打印机离线了",
+          "expected": "PR-01",
+          "top3": [
+            "PR-01",
+            "NET-01",
+            "AV-02"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "想安装 Visio",
+          "expected": "SW-01",
+          "top3": [
+            "SW-01",
+            "AV-02"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "申请 Excel 许可证",
+          "expected": "SW-01",
+          "top3": [
+            "SW-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "WiFi 无法上网",
+          "expected": "NET-01",
+          "top3": [
+            "NET-01",
+            "AV-02",
+            "AV-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "办公网断网",
+          "expected": "NET-01",
+          "top3": [
+            "NET-01",
+            "AV-02",
+            "SW-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "开会麦克风没有声音",
+          "expected": "AU-01",
+          "top3": [
+            "AU-01",
+            "AV-01",
+            "AV-02"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "耳机听不到",
+          "expected": "AU-01",
+          "top3": [
+            "AU-01",
+            "AV-02",
+            "NET-01"
+          ],
+          "rank": 1
+        }
+      ]
+    },
+    "paraphrase": {
+      "n": 18,
+      "hit1": 16,
+      "mrr3": 0.9444,
+      "cases": [
+        {
+          "query": "笔记本插好线了幕布还是一片漆黑",
+          "expected": "AV-01",
+          "top3": [
+            "AV-01",
+            "PR-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "接上视频线后墙上什么也没有",
+          "expected": "AV-01",
+          "top3": [
+            "AV-02",
+            "AV-01",
+            "NET-01"
+          ],
+          "rank": 2
+        },
+        {
+          "query": "外接屏幕不亮怎么办",
+          "expected": "AV-01",
+          "top3": [
+            "AV-01",
+            "AV-02",
+            "NET-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "隔空播放的列表里没有这间屋子",
+          "expected": "AV-02",
+          "top3": [
+            "AV-02",
+            "AV-01",
+            "AU-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "不接线想把手机画面传到电视上，列表是空的",
+          "expected": "AV-02",
+          "top3": [
+            "AV-01",
+            "AV-02",
+            "NET-01"
+          ],
+          "rank": 2
+        },
+        {
+          "query": "无线镜像看不到接收器",
+          "expected": "AV-02",
+          "top3": [
+            "AV-02",
+            "AV-01",
+            "NET-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "按了好多次输出，纸一张也没出来",
+          "expected": "PR-01",
+          "top3": [
+            "PR-01",
+            "AV-01",
+            "AU-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "文件一直在等待，机器不出纸",
+          "expected": "PR-01",
+          "top3": [
+            "PR-01",
+            "AV-02",
+            "AU-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "复印一体机显示脱机",
+          "expected": "PR-01",
+          "top3": [
+            "PR-01",
+            "AV-01",
+            "AV-02"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "想在电脑上装个画图工具",
+          "expected": "SW-01",
+          "top3": [
+            "SW-01",
+            "AV-01",
+            "NET-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "找谁开通表格程序的使用权",
+          "expected": "SW-01",
+          "top3": [
+            "SW-01",
+            "AV-02"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "需要一套正版办公套件",
+          "expected": "SW-01",
+          "top3": [
+            "SW-01",
+            "NET-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "公司电脑打不开网页",
+          "expected": "NET-01",
+          "top3": [
+            "NET-01",
+            "PR-01",
+            "AV-02"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "工位上网老掉线",
+          "expected": "NET-01",
+          "top3": [
+            "NET-01",
+            "PR-01",
+            "AV-02"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "笔记本连公司热点总失败",
+          "expected": "NET-01",
+          "top3": [
+            "NET-01",
+            "AV-01",
+            "PR-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "视频通话时对方听不见我讲话",
+          "expected": "AU-01",
+          "top3": [
+            "AU-01",
+            "AV-02",
+            "NET-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "开会收不到我的语音",
+          "expected": "AU-01",
+          "top3": [
+            "AU-01",
+            "AV-02",
+            "PR-01"
+          ],
+          "rank": 1
+        },
+        {
+          "query": "话筒没反应，别人都听不清我说话",
+          "expected": "AU-01",
+          "top3": [
+            "AU-01",
+            "AV-01",
+            "AV-02"
+          ],
+          "rank": 1
+        }
+      ]
+    }
+  }
+}
