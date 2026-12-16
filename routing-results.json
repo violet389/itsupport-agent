@@ -1,0 +1,605 @@
+[
+  {
+    "policy": "keyword",
+    "in_scope": 18,
+    "correct": 1,
+    "wrong_domain": 0,
+    "abstained": 17,
+    "controls": 20,
+    "false_routes": 0,
+    "rows": [
+      {
+        "query": "笔记本插好线了幕布还是一片漆黑",
+        "expected": "projector",
+        "assigned": null
+      },
+      {
+        "query": "接上视频线后墙上什么也没有",
+        "expected": "projector",
+        "assigned": null
+      },
+      {
+        "query": "外接屏幕不亮怎么办",
+        "expected": "projector",
+        "assigned": null
+      },
+      {
+        "query": "隔空播放的列表里没有这间屋子",
+        "expected": "projector",
+        "assigned": null
+      },
+      {
+        "query": "不接线想把手机画面传到电视上，列表是空的",
+        "expected": "projector",
+        "assigned": null
+      },
+      {
+        "query": "无线镜像看不到接收器",
+        "expected": "projector",
+        "assigned": null
+      },
+      {
+        "query": "按了好多次输出，纸一张也没出来",
+        "expected": "printer",
+        "assigned": null
+      },
+      {
+        "query": "文件一直在等待，机器不出纸",
+        "expected": "printer",
+        "assigned": null
+      },
+      {
+        "query": "复印一体机显示脱机",
+        "expected": "printer",
+        "assigned": null
+      },
+      {
+        "query": "想在电脑上装个画图工具",
+        "expected": "software",
+        "assigned": null
+      },
+      {
+        "query": "找谁开通表格程序的使用权",
+        "expected": "software",
+        "assigned": null
+      },
+      {
+        "query": "需要一套正版办公套件",
+        "expected": "software",
+        "assigned": null
+      },
+      {
+        "query": "公司电脑打不开网页",
+        "expected": "network",
+        "assigned": null
+      },
+      {
+        "query": "工位上网老掉线",
+        "expected": "network",
+        "assigned": null
+      },
+      {
+        "query": "笔记本连公司热点总失败",
+        "expected": "network",
+        "assigned": null
+      },
+      {
+        "query": "视频通话时对方听不见我讲话",
+        "expected": "audio",
+        "assigned": null
+      },
+      {
+        "query": "开会收不到我的语音",
+        "expected": "audio",
+        "assigned": null
+      },
+      {
+        "query": "话筒没反应，别人都听不清我说话",
+        "expected": "audio",
+        "assigned": "audio"
+      },
+      {
+        "query": "今天午餐吃什么",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "申请年假",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "帮忙订会议室",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "会议室门锁坏了",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "食堂排队太久",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "申请报销",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "快递几点到",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "如何预订车票",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "门禁卡丢失",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "帮我提交出差申请",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "队列是什么",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "今天开会吗",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "我要申请办公桌",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "开通员工权限",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "申请续期",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "申请安装空调",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "投影仪黑屏且打印机卡纸",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "耳机和 WiFi 都坏了",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "打印机离线还要安装 Excel",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "话筒没声音且断网",
+        "expected": null,
+        "assigned": null
+      }
+    ]
+  },
+  {
+    "policy": "paired",
+    "in_scope": 18,
+    "correct": 14,
+    "wrong_domain": 0,
+    "abstained": 4,
+    "controls": 20,
+    "false_routes": 0,
+    "rows": [
+      {
+        "query": "笔记本插好线了幕布还是一片漆黑",
+        "expected": "projector",
+        "assigned": "projector"
+      },
+      {
+        "query": "接上视频线后墙上什么也没有",
+        "expected": "projector",
+        "assigned": null
+      },
+      {
+        "query": "外接屏幕不亮怎么办",
+        "expected": "projector",
+        "assigned": "projector"
+      },
+      {
+        "query": "隔空播放的列表里没有这间屋子",
+        "expected": "projector",
+        "assigned": "projector"
+      },
+      {
+        "query": "不接线想把手机画面传到电视上，列表是空的",
+        "expected": "projector",
+        "assigned": null
+      },
+      {
+        "query": "无线镜像看不到接收器",
+        "expected": "projector",
+        "assigned": "projector"
+      },
+      {
+        "query": "按了好多次输出，纸一张也没出来",
+        "expected": "printer",
+        "assigned": null
+      },
+      {
+        "query": "文件一直在等待，机器不出纸",
+        "expected": "printer",
+        "assigned": "printer"
+      },
+      {
+        "query": "复印一体机显示脱机",
+        "expected": "printer",
+        "assigned": "printer"
+      },
+      {
+        "query": "想在电脑上装个画图工具",
+        "expected": "software",
+        "assigned": "software"
+      },
+      {
+        "query": "找谁开通表格程序的使用权",
+        "expected": "software",
+        "assigned": "software"
+      },
+      {
+        "query": "需要一套正版办公套件",
+        "expected": "software",
+        "assigned": null
+      },
+      {
+        "query": "公司电脑打不开网页",
+        "expected": "network",
+        "assigned": "network"
+      },
+      {
+        "query": "工位上网老掉线",
+        "expected": "network",
+        "assigned": "network"
+      },
+      {
+        "query": "笔记本连公司热点总失败",
+        "expected": "network",
+        "assigned": "network"
+      },
+      {
+        "query": "视频通话时对方听不见我讲话",
+        "expected": "audio",
+        "assigned": "audio"
+      },
+      {
+        "query": "开会收不到我的语音",
+        "expected": "audio",
+        "assigned": "audio"
+      },
+      {
+        "query": "话筒没反应，别人都听不清我说话",
+        "expected": "audio",
+        "assigned": "audio"
+      },
+      {
+        "query": "今天午餐吃什么",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "申请年假",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "帮忙订会议室",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "会议室门锁坏了",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "食堂排队太久",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "申请报销",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "快递几点到",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "如何预订车票",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "门禁卡丢失",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "帮我提交出差申请",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "队列是什么",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "今天开会吗",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "我要申请办公桌",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "开通员工权限",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "申请续期",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "申请安装空调",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "投影仪黑屏且打印机卡纸",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "耳机和 WiFi 都坏了",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "打印机离线还要安装 Excel",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "话筒没声音且断网",
+        "expected": null,
+        "assigned": null
+      }
+    ]
+  },
+  {
+    "policy": "paired_bge",
+    "in_scope": 18,
+    "correct": 18,
+    "wrong_domain": 0,
+    "abstained": 0,
+    "controls": 20,
+    "false_routes": 0,
+    "rows": [
+      {
+        "query": "笔记本插好线了幕布还是一片漆黑",
+        "expected": "projector",
+        "assigned": "projector"
+      },
+      {
+        "query": "接上视频线后墙上什么也没有",
+        "expected": "projector",
+        "assigned": "projector"
+      },
+      {
+        "query": "外接屏幕不亮怎么办",
+        "expected": "projector",
+        "assigned": "projector"
+      },
+      {
+        "query": "隔空播放的列表里没有这间屋子",
+        "expected": "projector",
+        "assigned": "projector"
+      },
+      {
+        "query": "不接线想把手机画面传到电视上，列表是空的",
+        "expected": "projector",
+        "assigned": "projector"
+      },
+      {
+        "query": "无线镜像看不到接收器",
+        "expected": "projector",
+        "assigned": "projector"
+      },
+      {
+        "query": "按了好多次输出，纸一张也没出来",
+        "expected": "printer",
+        "assigned": "printer"
+      },
+      {
+        "query": "文件一直在等待，机器不出纸",
+        "expected": "printer",
+        "assigned": "printer"
+      },
+      {
+        "query": "复印一体机显示脱机",
+        "expected": "printer",
+        "assigned": "printer"
+      },
+      {
+        "query": "想在电脑上装个画图工具",
+        "expected": "software",
+        "assigned": "software"
+      },
+      {
+        "query": "找谁开通表格程序的使用权",
+        "expected": "software",
+        "assigned": "software"
+      },
+      {
+        "query": "需要一套正版办公套件",
+        "expected": "software",
+        "assigned": "software"
+      },
+      {
+        "query": "公司电脑打不开网页",
+        "expected": "network",
+        "assigned": "network"
+      },
+      {
+        "query": "工位上网老掉线",
+        "expected": "network",
+        "assigned": "network"
+      },
+      {
+        "query": "笔记本连公司热点总失败",
+        "expected": "network",
+        "assigned": "network"
+      },
+      {
+        "query": "视频通话时对方听不见我讲话",
+        "expected": "audio",
+        "assigned": "audio"
+      },
+      {
+        "query": "开会收不到我的语音",
+        "expected": "audio",
+        "assigned": "audio"
+      },
+      {
+        "query": "话筒没反应，别人都听不清我说话",
+        "expected": "audio",
+        "assigned": "audio"
+      },
+      {
+        "query": "今天午餐吃什么",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "申请年假",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "帮忙订会议室",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "会议室门锁坏了",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "食堂排队太久",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "申请报销",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "快递几点到",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "如何预订车票",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "门禁卡丢失",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "帮我提交出差申请",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "队列是什么",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "今天开会吗",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "我要申请办公桌",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "开通员工权限",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "申请续期",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "申请安装空调",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "投影仪黑屏且打印机卡纸",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "耳机和 WiFi 都坏了",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "打印机离线还要安装 Excel",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "话筒没声音且断网",
+        "expected": null,
+        "assigned": null
+      }
+    ]
+  }
+]

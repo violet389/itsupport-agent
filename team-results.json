@@ -2,7 +2,7 @@
   "cases": 14,
   "single_exact": 2,
   "split_single_exact": 11,
-  "team_exact": 13,
+  "team_exact": 14,
   "rows": [
     {
       "query": "投影仪黑屏；打印机离线",
@@ -286,12 +286,12 @@
         "printer"
       ],
       "team": [
-        null,
-        null
+        "projector",
+        "printer"
       ],
       "actions": [
-        "clarify",
-        "clarify"
+        "collect",
+        "collect"
       ]
     },
     {

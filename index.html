@@ -28,6 +28,7 @@ section:has(#team:not([hidden])) #feed{height:clamp(220px,35vh,380px)}
 <div id="feed" aria-live="polite"></div>
 <div id="actions" class="bar"></div>
 <form><input id="query" maxlength="400" required aria-label="问题描述" placeholder="输入问题或点击上方示例"><button class="cta">发送</button></form>
+<div id="repair" hidden><small>只更新当前事项，其他会话不受影响。多项问题请用分号分隔。</small></div>
 <div id="mode"><label><input id="multi" type="checkbox"> 多项协作</label>　<small>用分号分隔，最多 4 项。</small>　<button id="example">试用多项报修</button></div>
 </section>
 <aside><h2>处理进度</h2><pre id="stage">等待提问</pre>
@@ -57,17 +58,23 @@ function drawJobs(){
 }
 async function selectJob(i){
   if(busy||i===current)return
-  if(current>=0)jobs[current].feed=[...$('feed').children]
+  if(current>=0){
+    jobs[current].feed=[...$('feed').children]
+    if(jobs[current].error)jobs[current].edit=$('query').value
+  }
   current=i
   const item=jobs[i];state=item.state||{}
   $('query').value='';$('feed').replaceChildren(...(item.feed||[]))
   $('receipt').hidden=$('refresh').hidden=true
   if(!item.feed)bubble(item.text,true)
+  $('repair').hidden=!item.error
+  document.querySelector('form button').textContent=item.error?'重新分派':'发送'
   if(item.error){
     editing(false);buttons([]);memoryUI();drawJobs()
     $('debug').hidden=true;$('refs').textContent='暂无引用';$('ticket').textContent='尚未生成'
-    document.querySelector('form').hidden=true;stage('需要重新分派',1)
-    if(!item.feed)bubble(item.error==='clarify'?'未识别出唯一的服务类型。请在新对话中用分号拆分问题或说明设备。':'该事项处理失败，其他事项仍可继续。请在新对话中重试。')
+    document.querySelector('form').hidden=false;stage('等待补充说明',1)
+    $('query').value=item.edit??item.text
+    if(!item.feed)bubble(item.error==='clarify'?(item.routing.method==='conflict'?'这句话涉及不同服务，请用分号分开再提交。':'请补充设备名称和故障现象，然后重新分派。'):'该事项暂时处理失败，请重试。其他事项仍可继续。')
     return
   }
   render(Boolean(item.feed))
@@ -76,6 +83,20 @@ async function selectJob(i){
     stage('已创建工单',4);$('refresh').hidden=false
     await $('refresh').onclick()
   }
+}
+async function retryJob(text){
+  if(busy||!jobs[current]?.error)return
+  busy=true
+  const index=current
+  try{
+    const res=await fetch('/team',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,capacity:5-jobs.length})})
+    const data=await res.json()
+    if(!res.ok)throw Error(typeof data.detail==='string'?data.detail:'请检查输入')
+    jobs.splice(index,1,...data.items)
+    current=-1
+  }catch(e){bubble('未能重新分派。'+e.message);$('query').value=text}
+  finally{busy=false}
+  if(current===-1)await selectJob(index)
 }
 async function distribute(text){
   if(busy||current>=0)return
@@ -136,6 +157,7 @@ function reset(){
   $('revision').hidden=$('edit').hidden=$('refresh').hidden=$('receipt').hidden=true
   $('actions').hidden=false;$('fields').replaceChildren();$('receipt').textContent=''
   document.querySelector('form').hidden=false
+  $('repair').hidden=true;document.querySelector('form button').textContent='发送'
   jobs=[];current=-1;drawJobs();$('mode').hidden=false;$('multi').checked=false
   state={};memoryUI();$('feed').replaceChildren();$('query').value=''
   stage('等待提问',0);$('debug').hidden=true;$('debug').open=false;$('refs').textContent='暂无引用';$('ticket').textContent='尚未生成'
@@ -218,7 +240,9 @@ function render(restore=false){
     const phases={unknown:['请补充问题描述',1],collect:['等待补充信息',1],clarify:['等待确认连接方式',2],guide:['已查阅手册',2],draft:['等待确认工单',3],closed:['会话已结束',0]}
     stage(...(phases[state.phase]||['处理中',1]))
     $('debug').hidden=false
-    $('trace').textContent=state.trace.join(' → ')+(state.trace.includes('revise')?'':' · '+state.diagnostics.duration_ms+' ms')
+    const via={keyword:'领域关键词',symptom:'设备与现象匹配',semantic:'向量检索'}
+    const route=jobs[current]?.routing
+    $('trace').textContent=(route?'分派依据 · '+via[route.method]+(route.cosine==null?'':' · 相似度 '+route.cosine+' · 分差 '+route.margin)+'\n':'')+state.trace.join(' → ')+(state.trace.includes('revise')?'':' · '+state.diagnostics.duration_ms+' ms')
     $('refs').textContent=(state.sources||[]).map(s=>s.id+'  '+s.title).join('\n')||'暂无引用'
     const d=state.draft
     $('ticket').textContent=d?.request?[d.type,d.issue,'已查手册 '+(d.guides.join(' / ')||'无'),...Object.entries(d.fields).map(x=>x.join('  ')),d.feedback].join('\n'):'尚未生成'
@@ -233,6 +257,6 @@ function render(restore=false){
     else buttons([])
 }
 $('reset').onclick=reset
-document.querySelector('form').onsubmit=e=>{e.preventDefault();const t=$('query').value.trim();if(t&&!busy){$('query').value='';if(!$('mode').hidden&&$('multi').checked)distribute(t);else send(t)}}
+document.querySelector('form').onsubmit=e=>{e.preventDefault();const t=$('query').value.trim();if(t&&!busy){$('query').value='';if(jobs[current]?.error)retryJob(t);else if(!$('mode').hidden&&$('multi').checked)distribute(t);else send(t)}}
 reset()
 </script></html>

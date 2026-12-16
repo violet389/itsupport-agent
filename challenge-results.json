@@ -1,0 +1,446 @@
+[
+  {
+    "policy": "keyword",
+    "in_scope": 15,
+    "correct": 5,
+    "wrong_domain": 0,
+    "abstained": 10,
+    "controls": 5,
+    "false_routes": 1,
+    "rows": [
+      {
+        "query": "笔记本接到会议大屏后只有鼠标，桌面没过去",
+        "expected": "projector",
+        "assigned": "projector"
+      },
+      {
+        "query": "连线插好了，墙面还是一片黑",
+        "expected": "projector",
+        "assigned": null
+      },
+      {
+        "query": "手机能搜到隔壁屋的电视，找不到我们这间的",
+        "expected": "projector",
+        "assigned": null
+      },
+      {
+        "query": "彩色一体机提示耗材不足，任务一直挂起",
+        "expected": "printer",
+        "assigned": null
+      },
+      {
+        "query": "点了好几遍，文档还堵在队列最前面",
+        "expected": "printer",
+        "assigned": null
+      },
+      {
+        "query": "复印机不进纸",
+        "expected": "printer",
+        "assigned": "printer"
+      },
+      {
+        "query": "连上了公司的无线网，但内外网站都打不开",
+        "expected": "network",
+        "assigned": "network"
+      },
+      {
+        "query": "换了个工位，网页每隔几分钟就加载失败",
+        "expected": "network",
+        "assigned": null
+      },
+      {
+        "query": "右下角的小地球图标一直没消失",
+        "expected": "network",
+        "assigned": null
+      },
+      {
+        "query": "参加线上例会时别人听不到我的发言",
+        "expected": "audio",
+        "assigned": null
+      },
+      {
+        "query": "视频时对方说我这边完全没声",
+        "expected": "audio",
+        "assigned": null
+      },
+      {
+        "query": "插上耳机还是从扬声器放音",
+        "expected": "audio",
+        "assigned": "audio"
+      },
+      {
+        "query": "想在工位电脑上装一个画流程图的应用",
+        "expected": "software",
+        "assigned": null
+      },
+      {
+        "query": "能不能给我开通表格程序的权限",
+        "expected": "software",
+        "assigned": null
+      },
+      {
+        "query": "新同事需要 Office 激活码",
+        "expected": "software",
+        "assigned": "software"
+      },
+      {
+        "query": "投影仪和打印机今天都不能用",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "网络报修和申请安装 Visio 一起办",
+        "expected": null,
+        "assigned": "software"
+      },
+      {
+        "query": "明天的会议室可以先预订吗",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "差旅申请一直卡在审批队列里",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "谁可以帮我领一个办公椅",
+        "expected": null,
+        "assigned": null
+      }
+    ]
+  },
+  {
+    "policy": "paired",
+    "in_scope": 15,
+    "correct": 8,
+    "wrong_domain": 0,
+    "abstained": 7,
+    "controls": 5,
+    "false_routes": 0,
+    "rows": [
+      {
+        "query": "笔记本接到会议大屏后只有鼠标，桌面没过去",
+        "expected": "projector",
+        "assigned": "projector"
+      },
+      {
+        "query": "连线插好了，墙面还是一片黑",
+        "expected": "projector",
+        "assigned": null
+      },
+      {
+        "query": "手机能搜到隔壁屋的电视，找不到我们这间的",
+        "expected": "projector",
+        "assigned": null
+      },
+      {
+        "query": "彩色一体机提示耗材不足，任务一直挂起",
+        "expected": "printer",
+        "assigned": null
+      },
+      {
+        "query": "点了好几遍，文档还堵在队列最前面",
+        "expected": "printer",
+        "assigned": "printer"
+      },
+      {
+        "query": "复印机不进纸",
+        "expected": "printer",
+        "assigned": "printer"
+      },
+      {
+        "query": "连上了公司的无线网，但内外网站都打不开",
+        "expected": "network",
+        "assigned": "network"
+      },
+      {
+        "query": "换了个工位，网页每隔几分钟就加载失败",
+        "expected": "network",
+        "assigned": "network"
+      },
+      {
+        "query": "右下角的小地球图标一直没消失",
+        "expected": "network",
+        "assigned": null
+      },
+      {
+        "query": "参加线上例会时别人听不到我的发言",
+        "expected": "audio",
+        "assigned": null
+      },
+      {
+        "query": "视频时对方说我这边完全没声",
+        "expected": "audio",
+        "assigned": null
+      },
+      {
+        "query": "插上耳机还是从扬声器放音",
+        "expected": "audio",
+        "assigned": "audio"
+      },
+      {
+        "query": "想在工位电脑上装一个画流程图的应用",
+        "expected": "software",
+        "assigned": null
+      },
+      {
+        "query": "能不能给我开通表格程序的权限",
+        "expected": "software",
+        "assigned": "software"
+      },
+      {
+        "query": "新同事需要 Office 激活码",
+        "expected": "software",
+        "assigned": "software"
+      },
+      {
+        "query": "投影仪和打印机今天都不能用",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "网络报修和申请安装 Visio 一起办",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "明天的会议室可以先预订吗",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "差旅申请一直卡在审批队列里",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "谁可以帮我领一个办公椅",
+        "expected": null,
+        "assigned": null
+      }
+    ]
+  },
+  {
+    "policy": "before_guard",
+    "in_scope": 15,
+    "correct": 11,
+    "wrong_domain": 0,
+    "abstained": 4,
+    "controls": 5,
+    "false_routes": 2,
+    "rows": [
+      {
+        "query": "笔记本接到会议大屏后只有鼠标，桌面没过去",
+        "expected": "projector",
+        "assigned": "projector"
+      },
+      {
+        "query": "连线插好了，墙面还是一片黑",
+        "expected": "projector",
+        "assigned": null
+      },
+      {
+        "query": "手机能搜到隔壁屋的电视，找不到我们这间的",
+        "expected": "projector",
+        "assigned": "projector"
+      },
+      {
+        "query": "彩色一体机提示耗材不足，任务一直挂起",
+        "expected": "printer",
+        "assigned": null
+      },
+      {
+        "query": "点了好几遍，文档还堵在队列最前面",
+        "expected": "printer",
+        "assigned": "printer"
+      },
+      {
+        "query": "复印机不进纸",
+        "expected": "printer",
+        "assigned": "printer"
+      },
+      {
+        "query": "连上了公司的无线网，但内外网站都打不开",
+        "expected": "network",
+        "assigned": "network"
+      },
+      {
+        "query": "换了个工位，网页每隔几分钟就加载失败",
+        "expected": "network",
+        "assigned": "network"
+      },
+      {
+        "query": "右下角的小地球图标一直没消失",
+        "expected": "network",
+        "assigned": null
+      },
+      {
+        "query": "参加线上例会时别人听不到我的发言",
+        "expected": "audio",
+        "assigned": "audio"
+      },
+      {
+        "query": "视频时对方说我这边完全没声",
+        "expected": "audio",
+        "assigned": "audio"
+      },
+      {
+        "query": "插上耳机还是从扬声器放音",
+        "expected": "audio",
+        "assigned": "audio"
+      },
+      {
+        "query": "想在工位电脑上装一个画流程图的应用",
+        "expected": "software",
+        "assigned": null
+      },
+      {
+        "query": "能不能给我开通表格程序的权限",
+        "expected": "software",
+        "assigned": "software"
+      },
+      {
+        "query": "新同事需要 Office 激活码",
+        "expected": "software",
+        "assigned": "software"
+      },
+      {
+        "query": "投影仪和打印机今天都不能用",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "网络报修和申请安装 Visio 一起办",
+        "expected": null,
+        "assigned": "software"
+      },
+      {
+        "query": "明天的会议室可以先预订吗",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "差旅申请一直卡在审批队列里",
+        "expected": null,
+        "assigned": "printer"
+      },
+      {
+        "query": "谁可以帮我领一个办公椅",
+        "expected": null,
+        "assigned": null
+      }
+    ]
+  },
+  {
+    "policy": "paired_bge",
+    "in_scope": 15,
+    "correct": 11,
+    "wrong_domain": 0,
+    "abstained": 4,
+    "controls": 5,
+    "false_routes": 0,
+    "rows": [
+      {
+        "query": "笔记本接到会议大屏后只有鼠标，桌面没过去",
+        "expected": "projector",
+        "assigned": "projector"
+      },
+      {
+        "query": "连线插好了，墙面还是一片黑",
+        "expected": "projector",
+        "assigned": null
+      },
+      {
+        "query": "手机能搜到隔壁屋的电视，找不到我们这间的",
+        "expected": "projector",
+        "assigned": "projector"
+      },
+      {
+        "query": "彩色一体机提示耗材不足，任务一直挂起",
+        "expected": "printer",
+        "assigned": null
+      },
+      {
+        "query": "点了好几遍，文档还堵在队列最前面",
+        "expected": "printer",
+        "assigned": "printer"
+      },
+      {
+        "query": "复印机不进纸",
+        "expected": "printer",
+        "assigned": "printer"
+      },
+      {
+        "query": "连上了公司的无线网，但内外网站都打不开",
+        "expected": "network",
+        "assigned": "network"
+      },
+      {
+        "query": "换了个工位，网页每隔几分钟就加载失败",
+        "expected": "network",
+        "assigned": "network"
+      },
+      {
+        "query": "右下角的小地球图标一直没消失",
+        "expected": "network",
+        "assigned": null
+      },
+      {
+        "query": "参加线上例会时别人听不到我的发言",
+        "expected": "audio",
+        "assigned": "audio"
+      },
+      {
+        "query": "视频时对方说我这边完全没声",
+        "expected": "audio",
+        "assigned": "audio"
+      },
+      {
+        "query": "插上耳机还是从扬声器放音",
+        "expected": "audio",
+        "assigned": "audio"
+      },
+      {
+        "query": "想在工位电脑上装一个画流程图的应用",
+        "expected": "software",
+        "assigned": null
+      },
+      {
+        "query": "能不能给我开通表格程序的权限",
+        "expected": "software",
+        "assigned": "software"
+      },
+      {
+        "query": "新同事需要 Office 激活码",
+        "expected": "software",
+        "assigned": "software"
+      },
+      {
+        "query": "投影仪和打印机今天都不能用",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "网络报修和申请安装 Visio 一起办",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "明天的会议室可以先预订吗",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "差旅申请一直卡在审批队列里",
+        "expected": null,
+        "assigned": null
+      },
+      {
+        "query": "谁可以帮我领一个办公椅",
+        "expected": null,
+        "assigned": null
+      }
+    ]
+  }
+]

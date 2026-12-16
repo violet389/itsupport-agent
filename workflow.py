@@ -10,6 +10,7 @@ from langgraph.graph import END, START, StateGraph
 
 from model import ask
 from prompts import EXTRACT, routing_input
+from routing import hints
 from toolbox import KB, choose
 
 SERVICE = {
@@ -199,7 +200,13 @@ def retrieve(s):
     query = s["issue"]
     if s.get("followup"):
         query += " " + s["text"]
-    hits = [hit for hit in KB.lookup(query, s["topic"], k=3) if hit["id"] not in seen]
+    cues = [hint for topic, hint in hints(query) if topic == s["topic"]]
+    expanded = (
+        query + " " + cues[0] if len(cues) == 1 and s.get("specialist") else query
+    )
+    hits = [
+        hit for hit in KB.lookup(expanded, s["topic"], k=3) if hit["id"] not in seen
+    ]
     if (
         s["topic"] == "projector"
         and not seen
@@ -229,7 +236,7 @@ def retrieve(s):
             "trace": s["trace"] + ["no_match"],
         }
     ref = hits[0]
-    trace = s["trace"] + ["retrieve"]
+    trace = s["trace"] + (["expand_query"] if expanded != query else []) + ["retrieve"]
     if model_enabled(s):
         try:
             ref = choose(query, hits)

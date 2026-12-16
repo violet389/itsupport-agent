@@ -9,17 +9,11 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send
 from pydantic import BaseModel, ConfigDict, Field
 
+from routing import classify
 from toolbox import guide
 from workflow import SERVICE, agent, model_enabled
 
 MAX_JOBS = 4
-MARKERS = {
-    "printer": r"打印|卡纸|复印机",
-    "projector": r"投影|投屏|HDMI|AirPlay|大屏",
-    "network": r"断网|Wi-?Fi|无线网|办公网|无法上网|连不上网",
-    "audio": r"声音|话筒|音频|耳机|麦克风",
-    "software": r"Visio|Excel|Office|软件申请|申请软件|安装软件|许可证",
-}
 
 
 class Assignment(BaseModel):
@@ -27,11 +21,15 @@ class Assignment(BaseModel):
     index: int = Field(ge=0, lt=MAX_JOBS)
     text: str = Field(min_length=1, max_length=400)
     topic: str | None
+    method: str
+    cosine: float | None = None
+    margin: float | None = None
 
 
 class TeamState(TypedDict, total=False):
     text: str
     jobs: list[Assignment]
+    capacity: int
     reports: Annotated[list, operator.add]
     results: list
 
@@ -50,21 +48,25 @@ def plan(text):
         raise PlanError("每次请提交 1 至 4 项需求，用分号或换行分隔。")
     jobs = []
     for i, clause in enumerate(clauses):
-        matches = [
-            topic
-            for topic, pattern in MARKERS.items()
-            if re.search(pattern, clause, re.I)
-        ]
+        choice = classify(clause)
         jobs.append(
             Assignment(
-                index=i, text=clause, topic=matches[0] if len(matches) == 1 else None
+                index=i,
+                text=clause,
+                topic=choice.topic,
+                method=choice.method,
+                cosine=choice.cosine,
+                margin=choice.margin,
             )
         )
     return jobs
 
 
 def supervise(state):
-    return {"jobs": plan(state["text"])}
+    jobs = plan(state["text"])
+    if len(jobs) > state.get("capacity", MAX_JOBS):
+        raise PlanError("拆分后超过四项，请减少本次提交的事项。")
+    return {"jobs": jobs}
 
 
 def dispatch(state):
@@ -141,6 +143,11 @@ def review(state):
             "index": job.index,
             "text": job.text,
             "topic": job.topic,
+            "routing": {
+                "method": job.method,
+                "cosine": job.cosine,
+                "margin": job.margin,
+            },
             "role": SERVICE[job.topic][0] if job.topic else "待澄清",
         }
         s = row.get("state")
@@ -153,7 +160,7 @@ def review(state):
             s["diagnostics"] = {
                 "duration_ms": row["ms"],
                 "model_enabled": model_enabled(s),
-                "prompt": "team-1",
+                "prompt": "team-2",
                 "context_turns": 1,
             }
             result["state"] = s

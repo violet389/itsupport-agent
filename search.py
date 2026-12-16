@@ -54,6 +54,14 @@ class Search:
         faiss.normalize_L2(m)
         return m
 
+    def topic_similarities(self, query):
+        """Best cosine per service, including competitors below retrieval cutoffs."""
+        similarities, indices = self.index.search(self.vectors([query]), len(self.docs))
+        best = {}
+        for i, score in zip(indices[0], similarities[0]):
+            best.setdefault(self.docs[i]["topic"], float(score))
+        return [{"topic": k, "cosine": round(v, 5)} for k, v in best.items()]
+
     def lookup(self, q, topic=None, k=2):
         lexical = self.bm.get_scores(tokens(q))
         sim, idx = self.index.search(self.vectors([q]), len(self.docs))

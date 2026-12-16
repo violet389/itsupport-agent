@@ -27,6 +27,7 @@ class Message(BaseModel):
 
 
 class TeamMessage(BaseModel):
+    capacity: int = Field(default=MAX_JOBS, ge=1, le=MAX_JOBS)
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     text: str = Field(min_length=1, max_length=400)
 
@@ -123,9 +124,10 @@ def make_app(db):
     @api.post("/team")
     def triage(msg: TeamMessage):
         try:
-            items = team.invoke({"text": msg.text}, {"max_concurrency": MAX_JOBS})[
-                "results"
-            ]
+            items = team.invoke(
+                {"text": msg.text, "capacity": msg.capacity},
+                {"max_concurrency": MAX_JOBS},
+            )["results"]
         except PlanError as exc:
             raise HTTPException(422, str(exc)) from exc
         # Only reviewed child sessions are persisted. No ticket write or device recall.
