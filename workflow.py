@@ -1,0 +1,207 @@
+"""Only the confirm endpoint can commit a ticket. The graph produces drafts."""
+
+import os
+import re
+import secrets
+from typing import TypedDict
+
+import httpx
+from langgraph.graph import END, START, StateGraph
+
+from model import ask
+from search import Search
+
+KB = Search()
+SERVICE = {
+    "projector": ("投影仪报修", ["会议室", "型号"]),
+    "printer": ("打印机报修", ["位置", "编号"]),
+    "network": ("办公网络", ["位置"]),
+    "audio": ("会议音频", ["位置"]),
+    "software": ("软件申请", ["软件", "用途"]),
+}
+
+
+class State(TypedDict, total=False):
+    text: str
+    issue: str
+    topic: str
+    fields: dict
+    phase: str
+    sources: list
+    reply: str
+    trace: list
+    draft: dict
+    escalate: bool
+
+
+def route(s):
+    text = s["text"]
+    if text in {"取消", "结束", "解决了", "已解决"}:
+        return {
+            "phase": "closed",
+            "draft": {},
+            "reply": "会话已结束，没有提交工单。",
+            "trace": ["close"],
+        }
+    if s.get("phase") == "draft":
+        return {
+            "reply": "请核对下方草稿，点击确认或取消。",
+            "trace": ["await_confirmation"],
+        }
+    topic = s.get("topic")
+    fields = s.get("fields", {}).copy()
+    trace = ["route"]
+    hits = KB.lookup(text)
+    if not topic and hits:
+        words = tokens_for_routing(text, hits[0])
+        if words:
+            topic = hits[0]["topic"]
+    if os.getenv("DESK_LLM") == "1":
+        try:
+            result, _ = ask(
+                "Extract a topic from the allowed topics, or unknown. Extract literal fields from "
+                "the message only. Return JSON {topic:string,fields:object}. Never perform actions.",
+                {"topics": SERVICE, "message": text, "previous_topic": topic},
+            )
+            if not topic and result.get("topic") in SERVICE:
+                topic = result["topic"]
+            for k, v in result.get("fields", {}).items():
+                if (
+                    topic
+                    and k in SERVICE[topic][1]
+                    and isinstance(v, str)
+                    and v
+                    and v in text
+                ):
+                    fields[k] = v[:60]
+            trace.append("model_extract")
+        except (
+            KeyError,
+            ValueError,
+            TypeError,
+            AttributeError,
+            IndexError,
+            httpx.HTTPError,
+        ):
+            trace.append("model_fallback")
+    if not topic:
+        return {
+            "phase": "unknown",
+            "trace": trace,
+            "reply": "请说明涉及的设备或软件。我能处理投影、打印、办公网络、会议音频和软件申请。",
+        }
+    labels = SERVICE[topic][1]
+    for k in labels:
+        match = re.search(
+            k + r"(?:\s*[:：=是]\s*|\s+|(?=[A-Za-z0-9]))([^\s，。,;；]{1,60})", text
+        )
+        if match and match[1] not in {"是", "的", "里", "内"}:
+            fields[k] = match[1]
+    if topic == "software" and "软件" not in fields:
+        product = re.search("Office|Visio|Excel", text, re.I)
+        if product:
+            fields["软件"] = product[0]
+    escalate = s.get("escalate", False) or any(
+        w in text
+        for w in (
+            "仍未解决",
+            "没解决",
+            "未解决",
+            "还不行",
+            "不行",
+            "提交工单",
+            "转人工",
+        )
+    )
+    return {
+        "topic": topic,
+        "fields": fields,
+        "trace": trace,
+        "phase": "routed",
+        "issue": s.get("issue", text),
+        "escalate": escalate,
+    }
+
+
+def tokens_for_routing(text, hit):
+    lower = text.lower()
+    return [
+        key
+        for key in hit["keywords"].lower().split()
+        if key in lower
+        or (
+            not key.isascii()
+            and any(key[i : i + 2] in lower for i in range(len(key) - 1))
+        )
+    ]
+
+
+def collect(s):
+    labels = SERVICE[s["topic"]][1]
+    missing = [k for k in labels if not s["fields"].get(k)]
+    if missing:
+        return {
+            "phase": "collect",
+            "reply": "请补充以下信息，用空格分隔："
+            + "  ".join(k + "=…" for k in missing),
+            "trace": s["trace"] + ["collect"],
+        }
+    return {"phase": "ready", "trace": s["trace"] + ["validate"]}
+
+
+def retrieve(s):
+    hits = KB.lookup(s["issue"], s["topic"], k=1)
+    if not hits:
+        return {
+            "sources": [],
+            "phase": "guide",
+            "reply": "没有找到匹配的手册。请选择转人工，或结束会话。",
+            "trace": s["trace"] + ["no_match"],
+        }
+    ref = hits[0]
+    return {
+        "sources": hits,
+        "phase": "guide",
+        "reply": ref["steps"] + " 若仍有问题，可以转人工。",
+        "trace": s["trace"] + ["retrieve", ref["id"]],
+    }
+
+
+def draft(s):
+    ticket = {
+        "request": secrets.token_hex(16),
+        "type": SERVICE[s["topic"]][0],
+        "issue": s["issue"],
+        "fields": s["fields"],
+        "guides": [x["id"] for x in s.get("sources", [])],
+        "feedback": s["text"],
+    }
+    return {
+        "phase": "draft",
+        "draft": ticket,
+        "trace": s["trace"] + ["draft"],
+        "reply": "已生成草稿，确认后才会创建工单。",
+    }
+
+
+def graph():
+    g = StateGraph(State)
+    for f in [route, collect, retrieve, draft]:
+        g.add_node(f.__name__, f)
+    g.add_edge(START, "route")
+    g.add_conditional_edges(
+        "route", lambda s: "collect" if s["phase"] == "routed" else END
+    )
+
+    def after_collect(s):
+        if s["phase"] != "ready":
+            return END
+        return "draft" if s["escalate"] or s["topic"] == "software" else "retrieve"
+
+    g.add_conditional_edges("collect", after_collect)
+    g.add_edge("draft", END)
+    g.add_edge("retrieve", END)
+    return g.compile()
+
+
+agent = graph()

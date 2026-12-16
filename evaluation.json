@@ -1,0 +1,98 @@
+{
+  "cases": [
+    {
+      "query": "HDMI 无信号",
+      "expected": "AV-01",
+      "retrieved": [
+        "AV-01"
+      ]
+    },
+    {
+      "query": "大屏黑屏",
+      "expected": "AV-01",
+      "retrieved": [
+        "AV-01",
+        "AV-02"
+      ]
+    },
+    {
+      "query": "会议室无线投影搜不到",
+      "expected": "AV-02",
+      "retrieved": [
+        "AV-02",
+        "AU-01"
+      ]
+    },
+    {
+      "query": "AirPlay 找不到",
+      "expected": "AV-02",
+      "retrieved": [
+        "AV-02",
+        "AU-01"
+      ]
+    },
+    {
+      "query": "打印队列卡住了",
+      "expected": "PR-01",
+      "retrieved": [
+        "PR-01"
+      ]
+    },
+    {
+      "query": "打印机离线了",
+      "expected": "PR-01",
+      "retrieved": [
+        "PR-01",
+        "AU-01"
+      ]
+    },
+    {
+      "query": "想安装 Visio",
+      "expected": "SW-01",
+      "retrieved": [
+        "SW-01"
+      ]
+    },
+    {
+      "query": "申请 Excel 许可证",
+      "expected": "SW-01",
+      "retrieved": [
+        "SW-01"
+      ]
+    },
+    {
+      "query": "WiFi 无法上网",
+      "expected": "NET-01",
+      "retrieved": [
+        "NET-01",
+        "AV-01"
+      ]
+    },
+    {
+      "query": "办公网断网",
+      "expected": "NET-01",
+      "retrieved": [
+        "NET-01",
+        "SW-01"
+      ]
+    },
+    {
+      "query": "开会麦克风没有声音",
+      "expected": "AU-01",
+      "retrieved": [
+        "AU-01",
+        "AV-01"
+      ]
+    },
+    {
+      "query": "耳机听不到",
+      "expected": "AU-01",
+      "retrieved": [
+        "AU-01",
+        "AV-02"
+      ]
+    }
+  ],
+  "top1": 12,
+  "top2": 12
+}

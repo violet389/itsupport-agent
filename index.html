@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeskFlow · IT 服务台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#1a3443;font:15px/1.65 system-ui,"Microsoft Yahei",sans-serif}
+main{width:min(1050px,94%);margin:4vh auto}header,form,.bar{display:flex;gap:12px;align-items:center}header{justify-content:space-between;margin:0 0 24px}b{font-size:22px;letter-spacing:-.6px}small{color:#50697c}h1{font-size:26px;margin:0 0 6px}h2{font-size:15px;color:#206861;margin:0 0 12px}.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(250px,1fr);gap:20px}section,aside{background:white;border:1px solid #d9e3e9;border-radius:18px;padding:24px}aside{background:#f9fbfc}button,input{font:inherit;background:white;color:inherit;border:1px solid #c6d7e0;border-radius:10px;padding:8px 14px}input{min-width:0;flex:1}button{cursor:pointer}button:hover{border-color:teal}button:disabled{opacity:.5;cursor:wait}.cta{color:white;background:#10665a;border:1px solid #10665a}#feed{height:42vh;overflow:auto;padding:12px 4px}article{padding:12px 15px;border-radius:14px;white-space:pre-wrap;background:#f1f5f8;width:fit-content;max-width:92%;margin:0 0 12px;overflow-wrap:anywhere}.self{margin-left:auto;background:#dbf2eb}.bar{flex-wrap:wrap;gap:8px;margin:14px 0}.bar button{font-size:13px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.8 system-ui;margin:8px 0 20px}hr{border:none;border-top:1px solid #d9e3e9;margin:20px 0}footer{font-size:12px;color:#607381;margin-top:16px}
+@media(max-width:740px){.layout{grid-template-columns:1fr}section,aside{padding:16px}#feed{height:34vh}}
+</style>
+<main><header><b>DeskFlow <small> / IT 服务台</small></b><button id="reset">新对话</button></header>
+<div class="layout"><section>
+<h1>遇到了什么问题？</h1>
+<small>先查阅手册。需要人工处理时，请核对并确认工单。</small>
+<div id="feed" aria-live="polite"></div>
+<div id="actions" class="bar"></div>
+<form><input id="query" maxlength="400" required aria-label="问题描述" placeholder="输入问题或点击上方示例"><button class="cta">发送</button></form>
+</section>
+<aside><h2>处理进度</h2><pre id="stage">等待提问</pre><hr>
+<h2>参考手册</h2><pre id="refs">暂无引用</pre><hr>
+<h2>工单</h2><pre id="ticket">尚未生成</pre><small>本地演示 · 请勿输入真实身份信息或密码</small></aside></div>
+<footer>DESKFLOW　 /　 LangGraph　 +　 FAISS　 +　 SQLite</footer></main>
+<script>
+const $=id=>document.getElementById(id)
+let state={}, busy=false
+function bubble(text,me=false){
+  const box=document.createElement('article');box.textContent=text
+  if(me)box.className='self'
+  $('feed').append(box);$('feed').scrollTop=$('feed').scrollHeight
+}
+function buttons(options){
+  $('actions').replaceChildren()
+  for(const [label,value] of options){
+    const btn=document.createElement('button');btn.textContent=label
+    btn.onclick=()=>send(value,value===null)
+    if(value===null)btn.className='cta'
+    $('actions').append(btn)
+  }
+}
+const examples={projector:'会议室=A301 型号=PX8',printer:'位置=二楼 编号=P02',audio:'位置=B208',network:'位置=三楼',software:'软件=Visio 用途=绘制流程图'}
+function reset(){
+  if(busy)return
+  state={};$('feed').replaceChildren();$('query').value=''
+  $('stage').textContent='等待提问';$('refs').textContent='暂无引用';$('ticket').textContent='尚未生成'
+  bubble('你好，我可以协助排查办公设备故障或申请软件。')
+  buttons([['投影仪无法连接','投影仪无法连接'],['打印机离线','打印机离线'],['申请软件','申请安装 Visio']])
+}
+async function send(text,confirm=false){
+  if(busy)return
+  busy=true
+  const body=confirm?{request:state.draft.request,session:state.session}:{text,session:state.session,version:state.version}
+  bubble(confirm?'确认提交':text,true)
+  document.querySelectorAll('button').forEach(b=>b.disabled=true)
+  try{
+    const res=await fetch(confirm?'/confirm':'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    const output=await res.json()
+    if(!res.ok)throw Error(typeof output.detail==='string'?output.detail:'请检查输入')
+    if(confirm){
+      $('ticket').textContent='已创建 #'+output.ticket
+      $('stage').textContent='done'
+      bubble('工单 #'+output.ticket+' 已创建。');buttons([]);return
+    }
+    state=output
+    bubble(state.reply)
+    $('stage').textContent=state.phase+'\n'+state.trace.join(' → ')
+    $('refs').textContent=(state.sources||[]).map(s=>s.id+'  '+s.title).join('\n')||'暂无引用'
+    const d=state.draft
+    $('ticket').textContent=d?.request?[d.type,d.issue,...Object.entries(d.fields).map(x=>x.join('  ')),d.feedback].join('\n'):'尚未生成'
+    if(state.phase==='draft')buttons([['确认提交',null],['取消','取消']])
+    else if(state.phase==='guide')buttons([['仍未解决，转人工','仍未解决，转人工'],['已解决','已解决']])
+    else if(state.phase==='collect')buttons([['填入示例信息',examples[state.topic]],['取消','取消']])
+    else buttons([])
+  }catch(e){bubble('请求未完成。'+e.message+'，请重试或重新开始。')}
+  finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}
+}
+$('reset').onclick=reset
+document.querySelector('form').onsubmit=e=>{e.preventDefault();const t=$('query').value.trim();if(t&&!busy){$('query').value='';send(t)}}
+reset()
+</script></html>
