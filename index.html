@@ -12,15 +12,23 @@ main{width:min(1050px,94%);margin:4vh auto}header,form,.bar{display:flex;gap:12p
 #debug{font-size:12px;color:#50697c}#debug pre{font:12px/1.6 monospace;margin:6px 0}
 #feed{height:clamp(340px,59vh,610px)}
 #ticket{margin-bottom:10px}
+#team{margin:14px 0;padding:12px;background:#f3f8f8;border-radius:12px}
+#team nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:8px;margin-top:10px}
+#team nav button{display:grid;text-align:left;font-size:14px;gap:3px;overflow-wrap:anywhere}
+#team nav button[aria-pressed=true]{background:#dff2ec;border-color:#226c61;color:#16594a}
+#team nav small{font-size:12px}#multi{margin-top:10px;accent-color:#10665a}
+section:has(#team:not([hidden])) #feed{height:clamp(220px,35vh,380px)}
 @media(max-width:740px){.layout{grid-template-columns:1fr}section,aside{padding:16px}#feed{height:34vh}}
 </style>
 <main><header><b>ITSupport Agent <small> / 企业 IT 智能服务助手</small></b><button id="reset">新对话</button></header>
 <div class="layout"><section>
 <h1>遇到了什么问题？</h1>
 <small>先查阅手册。需要人工处理时，请核对并确认工单。</small>
+<div id="team" hidden><small>多 Agent 协作　/　分派 → 专员并行处理 → 核验 → 逐项确认</small><nav aria-label="切换事项"></nav></div>
 <div id="feed" aria-live="polite"></div>
 <div id="actions" class="bar"></div>
 <form><input id="query" maxlength="400" required aria-label="问题描述" placeholder="输入问题或点击上方示例"><button class="cta">发送</button></form>
+<div id="mode"><label><input id="multi" type="checkbox"> 多项协作</label>　<small>用分号分隔，最多 4 项。</small>　<button id="example">试用多项报修</button></div>
 </section>
 <aside><h2>处理进度</h2><pre id="stage">等待提问</pre>
 <div class="steps"><span>描述</span><span>补充</span><span>核对</span><span>建单</span><span>接收</span></div>
@@ -34,7 +42,54 @@ main{width:min(1050px,94%);margin:4vh auto}header,form,.bar{display:flex;gap:12p
 <footer>ITSUPPORT AGENT　 /　 LangGraph　 +　 FAISS　 +　 SQLite</footer></main>
 <script>
 const $=id=>document.getElementById(id)
-let state={}, busy=false
+let state={}, busy=false, jobs=[], current=-1
+const phases={collect:'待补充',guide:'已有手册',clarify:'待澄清',draft:'待核对',done:'已建单',closed:'已结束'}
+function drawJobs(){
+  $('team').hidden=!jobs.length
+  const nav=$('team').querySelector('nav');nav.replaceChildren()
+  jobs.forEach((item,i)=>{
+    const btn=document.createElement('button'), detail=document.createElement('small')
+    btn.textContent=(i+1)+' · '+item.role
+    detail.textContent=item.error?(item.error==='clarify'?'请拆分或补充':'请重新提问'):phases[item.state.phase]
+    btn.append(detail);btn.setAttribute('aria-pressed',String(current===i))
+    btn.onclick=()=>selectJob(i);nav.append(btn)
+  })
+}
+async function selectJob(i){
+  if(busy||i===current)return
+  if(current>=0)jobs[current].feed=[...$('feed').children]
+  current=i
+  const item=jobs[i];state=item.state||{}
+  $('query').value='';$('feed').replaceChildren(...(item.feed||[]))
+  $('receipt').hidden=$('refresh').hidden=true
+  if(!item.feed)bubble(item.text,true)
+  if(item.error){
+    editing(false);buttons([]);memoryUI();drawJobs()
+    $('debug').hidden=true;$('refs').textContent='暂无引用';$('ticket').textContent='尚未生成'
+    document.querySelector('form').hidden=true;stage('需要重新分派',1)
+    if(!item.feed)bubble(item.error==='clarify'?'未识别出唯一的服务类型。请在新对话中用分号拆分问题或说明设备。':'该事项处理失败，其他事项仍可继续。请在新对话中重试。')
+    return
+  }
+  render(Boolean(item.feed))
+  if(state.phase==='done'){
+    $('ticket').textContent=item.ticket
+    stage('已创建工单',4);$('refresh').hidden=false
+    await $('refresh').onclick()
+  }
+}
+async function distribute(text){
+  if(busy||current>=0)return
+  busy=true;buttons([]);stage('正在分派任务',1)
+  try{
+    const res=await fetch('/team',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})})
+    const data=await res.json()
+    if(!res.ok)throw Error(typeof data.detail==='string'?data.detail:'请检查输入')
+    jobs=data.items;$('mode').hidden=true
+  }catch(e){bubble('未能分派。'+e.message);$('query').value=text;stage('等待提问',0)}
+  finally{busy=false}
+  if(jobs.length)await selectJob(0)
+}
+$('example').onclick=()=>distribute('投影仪黑屏 会议室=A301 型号=PX8；打印机离线；申请安装 Visio 用途=绘图')
 function bubble(text,me=false){
   const box=document.createElement('article');box.textContent=text
   if(me)box.className='self'
@@ -81,6 +136,7 @@ function reset(){
   $('revision').hidden=$('edit').hidden=$('refresh').hidden=$('receipt').hidden=true
   $('actions').hidden=false;$('fields').replaceChildren();$('receipt').textContent=''
   document.querySelector('form').hidden=false
+  jobs=[];current=-1;drawJobs();$('mode').hidden=false;$('multi').checked=false
   state={};memoryUI();$('feed').replaceChildren();$('query').value=''
   stage('等待提问',0);$('debug').hidden=true;$('debug').open=false;$('refs').textContent='暂无引用';$('ticket').textContent='尚未生成'
   bubble('你好，我可以协助排查办公设备故障或申请软件。')
@@ -143,6 +199,7 @@ async function send(text,confirm=false){
     if(confirm){
       $('ticket').textContent=['#'+output.ticket+'  '+state.draft.type,...Object.entries(state.draft.fields).map(x=>x.join('  '))].join('\n')
       stage('已创建工单',4);state.phase='done';memoryUI()
+      if(current>=0){jobs[current].ticket=$('ticket').textContent;drawJobs()}
       editing(false);$('refresh').hidden=false
       bubble('工单 #'+output.ticket+' 已创建。');buttons([])
       try{await receipt()}catch{bubble('暂时无法获取投递回执，可稍后刷新。')}
@@ -152,10 +209,12 @@ async function send(text,confirm=false){
   }catch(e){bubble('请求未完成。'+e.message+'，请重试或重新开始。')}
   finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}
 }
-function render(){
+function render(restore=false){
+    $('mode').hidden=true
+    if(current>=0){jobs[current].state=state;drawJobs()}
     editing(false);memoryUI()
-    document.querySelector('form').hidden=['draft','closed'].includes(state.phase)
-    bubble(state.reply)
+    document.querySelector('form').hidden=['draft','closed','done'].includes(state.phase)
+    if(!restore)bubble(state.reply)
     const phases={unknown:['请补充问题描述',1],collect:['等待补充信息',1],clarify:['等待确认连接方式',2],guide:['已查阅手册',2],draft:['等待确认工单',3],closed:['会话已结束',0]}
     stage(...(phases[state.phase]||['处理中',1]))
     $('debug').hidden=false
@@ -174,6 +233,6 @@ function render(){
     else buttons([])
 }
 $('reset').onclick=reset
-document.querySelector('form').onsubmit=e=>{e.preventDefault();const t=$('query').value.trim();if(t&&!busy){$('query').value='';send(t)}}
+document.querySelector('form').onsubmit=e=>{e.preventDefault();const t=$('query').value.trim();if(t&&!busy){$('query').value='';if(!$('mode').hidden&&$('multi').checked)distribute(t);else send(t)}}
 reset()
 </script></html>

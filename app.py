@@ -13,9 +13,10 @@ from pydantic import BaseModel, ConfigDict, Field
 import delivery
 import memory
 from prompts import VERSION
+from team import MAX_JOBS, PlanError, team
 from telemetry import Metrics
 from toolbox import KB
-from workflow import agent
+from workflow import agent, model_enabled
 
 
 class Message(BaseModel):
@@ -23,6 +24,11 @@ class Message(BaseModel):
     text: str = Field(min_length=1, max_length=400)
     session: str | None = Field(default=None, pattern="^[a-f0-9]{32}$")
     version: int = Field(default=0, ge=0)
+
+
+class TeamMessage(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    text: str = Field(min_length=1, max_length=400)
 
 
 class SaveDevice(BaseModel):
@@ -114,6 +120,32 @@ def make_app(db):
             memory.forget(c, x_device_key)
         return {"forgotten": True}
 
+    @api.post("/team")
+    def triage(msg: TeamMessage):
+        try:
+            items = team.invoke({"text": msg.text}, {"max_concurrency": MAX_JOBS})[
+                "results"
+            ]
+        except PlanError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        # Only reviewed child sessions are persisted. No ticket write or device recall.
+        with connect() as c:
+            for item in items:
+                if "state" not in item:
+                    continue
+                s = item["state"]
+                s["turns"] = memory.recent_turns(s)
+                sid = secrets.token_hex(16)
+                c.execute(
+                    "INSERT INTO sessions VALUES (?,1,?)",
+                    (sid, json.dumps(s, ensure_ascii=False)),
+                )
+                item["state"] = {**s, "session": sid, "version": 1}
+        for item in items:
+            if "state" in item:
+                metrics.chat(item["state"])
+        return {"items": items}
+
     @api.post("/chat")
     def chat(
         msg: Message,
@@ -147,7 +179,7 @@ def make_app(db):
             "prompt": VERSION,
             "duration_ms": round(1000 * (time.perf_counter() - start), 2),
             "context_turns": len(new["turns"]),
-            "model_enabled": os.getenv("DESK_LLM") == "1",
+            "model_enabled": model_enabled(new),
         }
         payload = json.dumps(new, ensure_ascii=False)
         with connect() as c:

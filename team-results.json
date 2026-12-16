@@ -1,0 +1,320 @@
+{
+  "cases": 14,
+  "single_exact": 2,
+  "split_single_exact": 11,
+  "team_exact": 13,
+  "rows": [
+    {
+      "query": "投影仪黑屏；打印机离线",
+      "expected": [
+        "projector",
+        "printer"
+      ],
+      "single": [
+        "printer"
+      ],
+      "split_single": [
+        "projector",
+        "printer"
+      ],
+      "team": [
+        "projector",
+        "printer"
+      ],
+      "actions": [
+        "collect",
+        "collect"
+      ]
+    },
+    {
+      "query": "WiFi 断网，同时麦克风没声音",
+      "expected": [
+        "network",
+        "audio"
+      ],
+      "single": [
+        "audio"
+      ],
+      "split_single": [
+        "network",
+        "audio"
+      ],
+      "team": [
+        "network",
+        "audio"
+      ],
+      "actions": [
+        "collect",
+        "collect"
+      ]
+    },
+    {
+      "query": "申请安装 Visio；打印机卡纸；投影仪黑屏",
+      "expected": [
+        "software",
+        "printer",
+        "projector"
+      ],
+      "single": [
+        "printer"
+      ],
+      "split_single": [
+        "software",
+        "printer",
+        "projector"
+      ],
+      "team": [
+        "software",
+        "printer",
+        "projector"
+      ],
+      "actions": [
+        "collect",
+        "collect",
+        "collect"
+      ]
+    },
+    {
+      "query": "麦克风没声音；申请安装 Excel；WiFi 断网",
+      "expected": [
+        "audio",
+        "software",
+        "network"
+      ],
+      "single": [
+        "audio"
+      ],
+      "split_single": [
+        "audio",
+        "software",
+        "network"
+      ],
+      "team": [
+        "audio",
+        "software",
+        "network"
+      ],
+      "actions": [
+        "collect",
+        "collect",
+        "collect"
+      ]
+    },
+    {
+      "query": "打印机离线 位置=西楼 编号=P01；打印机卡纸 位置=北楼 编号=P02",
+      "expected": [
+        "printer",
+        "printer"
+      ],
+      "single": [
+        "printer"
+      ],
+      "split_single": [
+        "printer",
+        "printer"
+      ],
+      "team": [
+        "printer",
+        "printer"
+      ],
+      "actions": [
+        "guide",
+        "guide"
+      ]
+    },
+    {
+      "query": "投影仪黑屏；WiFi 断网；打印机离线；麦克风没声音",
+      "expected": [
+        "projector",
+        "network",
+        "printer",
+        "audio"
+      ],
+      "single": [
+        "audio"
+      ],
+      "split_single": [
+        "projector",
+        "network",
+        "printer",
+        "audio"
+      ],
+      "team": [
+        "projector",
+        "network",
+        "printer",
+        "audio"
+      ],
+      "actions": [
+        "collect",
+        "collect",
+        "collect",
+        "collect"
+      ]
+    },
+    {
+      "query": "耳机听不到",
+      "expected": [
+        "audio"
+      ],
+      "single": [
+        "audio"
+      ],
+      "split_single": [
+        "audio"
+      ],
+      "team": [
+        "audio"
+      ],
+      "actions": [
+        "collect"
+      ]
+    },
+    {
+      "query": "无线投屏搜不到",
+      "expected": [
+        "projector"
+      ],
+      "single": [
+        "projector"
+      ],
+      "split_single": [
+        "projector"
+      ],
+      "team": [
+        "projector"
+      ],
+      "actions": [
+        "collect"
+      ]
+    },
+    {
+      "query": "投影仪黑屏打印机离线",
+      "expected": [
+        null
+      ],
+      "single": [
+        "printer"
+      ],
+      "split_single": [
+        "printer"
+      ],
+      "team": [
+        null
+      ],
+      "actions": [
+        "clarify"
+      ]
+    },
+    {
+      "query": "天气怎么样；打印机离线",
+      "expected": [
+        null,
+        "printer"
+      ],
+      "single": [
+        "printer"
+      ],
+      "split_single": [
+        null,
+        "printer"
+      ],
+      "team": [
+        null,
+        "printer"
+      ],
+      "actions": [
+        "clarify",
+        "collect"
+      ]
+    },
+    {
+      "query": "话筒没反应；WiFi 连不上；投影仪黑屏",
+      "expected": [
+        "audio",
+        "network",
+        "projector"
+      ],
+      "single": [
+        "projector"
+      ],
+      "split_single": [
+        null,
+        "network",
+        "projector"
+      ],
+      "team": [
+        "audio",
+        "network",
+        "projector"
+      ],
+      "actions": [
+        "collect",
+        "collect",
+        "collect"
+      ]
+    },
+    {
+      "query": "办公室断网且打印机离线",
+      "expected": [
+        null
+      ],
+      "single": [
+        "printer"
+      ],
+      "split_single": [
+        "printer"
+      ],
+      "team": [
+        null
+      ],
+      "actions": [
+        "clarify"
+      ]
+    },
+    {
+      "query": "会议室外接屏幕不亮；文件卡在队列里",
+      "expected": [
+        "projector",
+        "printer"
+      ],
+      "single": [
+        "printer"
+      ],
+      "split_single": [
+        "projector",
+        "printer"
+      ],
+      "team": [
+        null,
+        null
+      ],
+      "actions": [
+        "clarify",
+        "clarify"
+      ]
+    },
+    {
+      "query": "蓝牙耳机听不到；想装 Visio",
+      "expected": [
+        "audio",
+        "software"
+      ],
+      "single": [
+        "audio"
+      ],
+      "split_single": [
+        "audio",
+        "software"
+      ],
+      "team": [
+        "audio",
+        "software"
+      ],
+      "actions": [
+        "collect",
+        "collect"
+      ]
+    }
+  ]
+}

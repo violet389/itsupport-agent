@@ -25,6 +25,7 @@ class State(TypedDict, total=False):
     text: str
     issue: str
     topic: str
+    specialist: str
     fields: dict
     phase: str
     sources: list
@@ -38,6 +39,12 @@ class State(TypedDict, total=False):
     turns: list
     preferences: dict
     recalled: dict
+
+
+def model_enabled(s):
+    return os.getenv("DESK_LLM") == "1" and (
+        not s.get("specialist") or os.getenv("DESK_TEAM_LLM") == "1"
+    )
 
 
 def route(s):
@@ -69,11 +76,22 @@ def route(s):
             if semantic_match and not words:
                 trace.append("semantic_route")
             topic = hits[0]["topic"]
-    if os.getenv("DESK_LLM") == "1":
+    if model_enabled(s):
         try:
+            scoped = s.get("specialist")
+            prompt = (
+                EXTRACT
+                if not scoped
+                else EXTRACT
+                + "\nYou are the "
+                + scoped
+                + " specialist. Extract only the fields of this assigned service. Never change the topic."
+            )
             result, _ = ask(
-                EXTRACT,
-                routing_input(s, SERVICE, topic),
+                prompt,
+                routing_input(
+                    s, {scoped: SERVICE[scoped]} if scoped else SERVICE, topic
+                ),
             )
             if not topic and result.get("topic") in SERVICE:
                 topic = result["topic"]
@@ -212,7 +230,7 @@ def retrieve(s):
         }
     ref = hits[0]
     trace = s["trace"] + ["retrieve"]
-    if os.getenv("DESK_LLM") == "1":
+    if model_enabled(s):
         try:
             ref = choose(query, hits)
             trace.append("cite_guide")
