@@ -1,0 +1,12 @@
+{
+  "old_confirmation_http": 409,
+  "confirmations": 5,
+  "replays": 4,
+  "distinct_local_ids": 1,
+  "before_lease_expiry": "idle",
+  "after_lease_expiry": "delivered",
+  "late_ack": "superseded",
+  "delivery_attempts": 2,
+  "receiver_rows": 1,
+  "receipt": "DEMO-000001"
+}

@@ -10,5 +10,19 @@ services:
       - /tmp:size=64m
     security_opt:
       - no-new-privileges:true
+  delivery:
+    build: .
+    command: ["python", "worker.py"]
+    depends_on:
+      helpdesk:
+        condition: service_healthy
+    volumes:
+      - tickets:/data
+    network_mode: none
+    read_only: true
+    healthcheck:
+      disable: true
+    security_opt:
+      - no-new-privileges:true
 volumes:
   tickets: {}

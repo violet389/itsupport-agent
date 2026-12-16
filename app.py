@@ -10,6 +10,7 @@ from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+import delivery
 import memory
 from prompts import VERSION
 from telemetry import Metrics
@@ -31,8 +32,14 @@ class SaveDevice(BaseModel):
 
 
 class Confirm(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     session: str = Field(pattern="^[a-f0-9]{32}$")
     request: str = Field(pattern="^[a-f0-9]{32}$")
+
+
+class Revision(Confirm):
+    version: int = Field(ge=1)
+    fields: dict[str, str] = Field(min_length=1, max_length=5)
 
 
 def make_app(db):
@@ -64,6 +71,7 @@ def make_app(db):
         );""")
 
         c.executescript(memory.SCHEMA)
+        c.executescript(delivery.SCHEMA)
 
     def load(c, sid):
         row = c.execute(
@@ -155,6 +163,44 @@ def make_app(db):
         metrics.chat(new)
         return {"session": sid, "version": version + 1, **new, "recalled": recalled}
 
+    @api.patch("/draft")
+    def revise(command: Revision):
+        with connect() as c:
+            c.execute("BEGIN IMMEDIATE")
+            version, state = load(c, command.session)
+            draft = state.get("draft", {})
+            if (
+                version != command.version
+                or state.get("phase") != "draft"
+                or draft.get("request") != command.request
+            ):
+                raise HTTPException(409, "草稿已变更或已提交")
+            fields = {k: v.strip() for k, v in command.fields.items()}
+            if fields.keys() != draft["fields"].keys() or not all(
+                0 < len(v) <= 60 and v.isprintable() for v in fields.values()
+            ):
+                raise HTTPException(422, "请完整填写原有字段，每项限 60 字")
+            # The previous approval token must never confirm an edited draft.
+            draft.update(fields=fields, request=secrets.token_hex(16))
+            state.update(
+                fields=fields,
+                trace=["revise", "draft"],
+                reply="草稿已更新，请重新核对后确认。",
+            )
+            c.execute(
+                "UPDATE sessions SET version=version+1,state=? WHERE id=?",
+                (json.dumps(state, ensure_ascii=False), command.session),
+            )
+        return {"session": command.session, "version": version + 1, **state}
+
+    @api.post("/ticket")
+    def ticket_status(command: Confirm):
+        with connect() as c:
+            result = delivery.status(c, command.session, command.request)
+        if not result:
+            raise HTTPException(404, "未找到对应工单")
+        return result
+
     @api.post("/confirm")
     def confirm(command: Confirm):
         with connect() as c:
@@ -178,6 +224,7 @@ def make_app(db):
                     json.dumps(draft, ensure_ascii=False),
                 ),
             )
+            delivery.enqueue(c, row.lastrowid)
             state["phase"] = "done"
             c.execute(
                 "UPDATE sessions SET state=?, version=version+1 WHERE id=?",

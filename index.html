@@ -4,8 +4,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ITSupport Agent · 企业 IT 智能服务助手</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#1a3443;font:15px/1.65 system-ui,"Microsoft Yahei",sans-serif}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#1a3443;font:15px/1.65 system-ui,"Microsoft Yahei",sans-serif}
 main{width:min(1050px,94%);margin:4vh auto}header,form,.bar{display:flex;gap:12px;align-items:center}header{justify-content:space-between;margin:0 0 24px}b{font-size:22px;letter-spacing:-.6px}small{color:#50697c}h1{font-size:26px;margin:0 0 6px}h2{font-size:15px;color:#206861;margin:0 0 12px}.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(250px,1fr);gap:20px}section,aside{background:white;border:1px solid #d9e3e9;border-radius:18px;padding:24px}aside{background:#f9fbfc}button,input{font:inherit;background:white;color:inherit;border:1px solid #c6d7e0;border-radius:10px;padding:8px 14px}input{min-width:0;flex:1}button{cursor:pointer}button:hover{border-color:teal}button:disabled{opacity:.5;cursor:wait}.cta{color:white;background:#10665a;border:1px solid #10665a}#feed{height:42vh;overflow:auto;padding:12px 4px}article{padding:12px 15px;border-radius:14px;white-space:pre-wrap;background:#f1f5f8;width:fit-content;max-width:92%;margin:0 0 12px;overflow-wrap:anywhere}.self{margin-left:auto;background:#dbf2eb}.bar{flex-wrap:wrap;gap:8px;margin:14px 0}.bar button{font-size:13px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.8 system-ui;margin:8px 0 20px}hr{border:none;border-top:1px solid #d9e3e9;margin:20px 0}footer{font-size:12px;color:#607381;margin-top:16px}
+#revision label{display:block;margin-bottom:10px;font-size:13px;color:#50697c}#revision input{display:block;width:100%;margin-top:3px}#receipt{padding:12px;border-radius:10px;background:#e1f2ed;color:#105f55;margin:10px 0;font-size:14px}
+#stage{font-weight:600;color:#10665a;margin:0 0 10px}
+.steps{display:flex;gap:4px;margin:0 0 20px}.steps span{flex:1;border-top:3px solid #d9e3e9;font-size:12px;color:#627682;padding-top:5px}.steps .reached{border-color:#198375;color:#10665a}
+#debug{font-size:12px;color:#50697c}#debug pre{font:12px/1.6 monospace;margin:6px 0}
+#feed{height:clamp(340px,59vh,610px)}
+#ticket{margin-bottom:10px}
 @media(max-width:740px){.layout{grid-template-columns:1fr}section,aside{padding:16px}#feed{height:34vh}}
 </style>
 <main><header><b>ITSupport Agent <small> / 企业 IT 智能服务助手</small></b><button id="reset">新对话</button></header>
@@ -16,10 +22,15 @@ main{width:min(1050px,94%);margin:4vh auto}header,form,.bar{display:flex;gap:12p
 <div id="actions" class="bar"></div>
 <form><input id="query" maxlength="400" required aria-label="问题描述" placeholder="输入问题或点击上方示例"><button class="cta">发送</button></form>
 </section>
-<aside><h2>处理进度</h2><pre id="stage">等待提问</pre><hr>
+<aside><h2>处理进度</h2><pre id="stage">等待提问</pre>
+<div class="steps"><span>描述</span><span>补充</span><span>核对</span><span>建单</span><span>接收</span></div>
+<details id="debug" hidden><summary>查看运行记录</summary><pre id="trace"></pre></details><hr>
 <h2>参考手册</h2><pre id="refs">暂无引用</pre><hr>
 <h2>设备记忆</h2><small id="device">默认不保存，主动记住后保留 30 天。</small><div class="bar"><button id="save" hidden>记住设备</button><button id="forget" hidden>清除记忆</button></div><hr>
-<h2>工单</h2><pre id="ticket">尚未生成</pre><small>本地演示 · 请勿输入真实身份信息或密码</small></aside></div>
+<h2>工单</h2><pre id="ticket">尚未生成</pre>
+<div id="revision" hidden><div id="fields"></div><div class="bar"><button id="revise" class="cta">更新草稿</button><button id="undo">放弃修改</button></div></div>
+<pre id="receipt" aria-live="polite" hidden></pre>
+<div class="bar"><button id="edit" hidden>修改字段</button><button id="refresh" hidden>刷新回执</button></div><small>本地演示 · 请勿输入真实身份信息或密码</small></aside></div>
 <footer>ITSUPPORT AGENT　 /　 LangGraph　 +　 FAISS　 +　 SQLite</footer></main>
 <script>
 const $=id=>document.getElementById(id)
@@ -61,17 +72,68 @@ async function updateMemory(save){
 }
 $('save').onclick=()=>updateMemory(true)
 $('forget').onclick=()=>updateMemory(false)
+function stage(text,step){
+  $('stage').textContent=text
+  document.querySelectorAll('.steps span').forEach((s,i)=>s.classList.toggle('reached',i<step))
+}
 function reset(){
   if(busy)return
+  $('revision').hidden=$('edit').hidden=$('refresh').hidden=$('receipt').hidden=true
+  $('actions').hidden=false;$('fields').replaceChildren();$('receipt').textContent=''
+  document.querySelector('form').hidden=false
   state={};memoryUI();$('feed').replaceChildren();$('query').value=''
-  $('stage').textContent='等待提问';$('refs').textContent='暂无引用';$('ticket').textContent='尚未生成'
+  stage('等待提问',0);$('debug').hidden=true;$('debug').open=false;$('refs').textContent='暂无引用';$('ticket').textContent='尚未生成'
   bubble('你好，我可以协助排查办公设备故障或申请软件。')
   buttons([['投影仪无法连接','投影仪无法连接'],['打印机离线','打印机离线'],['申请软件','申请安装 Visio']])
+}
+const command=()=>({session:state.session,request:state.draft.request})
+function editing(active){
+  $('revision').hidden=!active
+  $('edit').hidden=active||state.phase!=='draft'
+  $('actions').hidden=active
+  if(active){
+    $('fields').replaceChildren()
+    for(const [key,value] of Object.entries(state.draft.fields)){
+      const label=document.createElement('label'), input=document.createElement('input')
+      label.textContent=key;input.value=value;input.name=key;input.maxLength=60
+      label.append(input);$('fields').append(label)
+    }
+  }
+}
+$('edit').onclick=()=>editing(true)
+$('undo').onclick=()=>editing(false)
+$('revise').onclick=async()=>{
+  if(busy)return
+  const fields=Object.fromEntries([...$('fields').querySelectorAll('input')].map(i=>[i.name,i.value]))
+  busy=true
+  try{
+    const res=await fetch('/draft',{method:'PATCH',headers:headers(),body:JSON.stringify({...command(),version:state.version,fields})})
+    if(!res.ok)throw Error(res.status===409?'当前草稿已失效。':'请完整填写所有字段。')
+    state=await res.json()
+    bubble('修改字段：'+Object.entries(fields).map(x=>x.join(' ')).join('，'),true)
+    render()
+  }catch(e){bubble(e.message)}
+  finally{busy=false}
+}
+async function receipt(){
+  const res=await fetch('/ticket',{method:'POST',headers:headers(),body:JSON.stringify(command())})
+  if(!res.ok)throw Error()
+  const record=await res.json()
+  const labels={queued:'等待本地投递',sending:'正在投递',retry:'稍后自动重试',delivered:'模拟服务台已接收',dead:'投递暂停，需人工处理',local_only:'仅保存在本地'}
+  stage(labels[record.status],record.status==='delivered'?5:4)
+  $('receipt').hidden=false
+  $('receipt').textContent=[record.receipt?'下游回执  '+record.receipt:labels[record.status],'投递尝试 '+record.attempts+' 次'].filter(Boolean).join('\n')
+  $('refresh').hidden=['delivered','local_only'].includes(record.status)
+}
+$('refresh').onclick=async()=>{
+  if(busy)return
+  busy=true
+  try{await receipt()}catch{bubble('回执暂时不可用，请稍后刷新。')}finally{busy=false}
 }
 async function send(text,confirm=false){
   if(busy)return
   busy=true
-  const body=confirm?{request:state.draft.request,session:state.session}:{text,session:state.session,version:state.version}
+  const body=confirm?command():{text,session:state.session,version:state.version}
   bubble(confirm?'确认提交':text,true)
   document.querySelectorAll('button').forEach(b=>b.disabled=true)
   try{
@@ -79,13 +141,25 @@ async function send(text,confirm=false){
     const output=await res.json()
     if(!res.ok)throw Error(typeof output.detail==='string'?output.detail:'请检查输入')
     if(confirm){
-      $('ticket').textContent='已创建 #'+output.ticket
-      $('stage').textContent='done';state.phase='done';memoryUI()
-      bubble('工单 #'+output.ticket+' 已创建。');buttons([]);return
+      $('ticket').textContent=['#'+output.ticket+'  '+state.draft.type,...Object.entries(state.draft.fields).map(x=>x.join('  '))].join('\n')
+      stage('已创建工单',4);state.phase='done';memoryUI()
+      editing(false);$('refresh').hidden=false
+      bubble('工单 #'+output.ticket+' 已创建。');buttons([])
+      try{await receipt()}catch{bubble('暂时无法获取投递回执，可稍后刷新。')}
+      return
     }
-    state=output;memoryUI()
+    state=output;render()
+  }catch(e){bubble('请求未完成。'+e.message+'，请重试或重新开始。')}
+  finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}
+}
+function render(){
+    editing(false);memoryUI()
+    document.querySelector('form').hidden=['draft','closed'].includes(state.phase)
     bubble(state.reply)
-    $('stage').textContent=state.phase+'\n'+state.trace.join(' → ')+' · '+state.diagnostics.duration_ms+' ms'
+    const phases={unknown:['请补充问题描述',1],collect:['等待补充信息',1],clarify:['等待确认连接方式',2],guide:['已查阅手册',2],draft:['等待确认工单',3],closed:['会话已结束',0]}
+    stage(...(phases[state.phase]||['处理中',1]))
+    $('debug').hidden=false
+    $('trace').textContent=state.trace.join(' → ')+(state.trace.includes('revise')?'':' · '+state.diagnostics.duration_ms+' ms')
     $('refs').textContent=(state.sources||[]).map(s=>s.id+'  '+s.title).join('\n')||'暂无引用'
     const d=state.draft
     $('ticket').textContent=d?.request?[d.type,d.issue,'已查手册 '+(d.guides.join(' / ')||'无'),...Object.entries(d.fields).map(x=>x.join('  ')),d.feedback].join('\n'):'尚未生成'
@@ -98,8 +172,6 @@ async function send(text,confirm=false){
       buttons(opts)
     }
     else buttons([])
-  }catch(e){bubble('请求未完成。'+e.message+'，请重试或重新开始。')}
-  finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}
 }
 $('reset').onclick=reset
 document.querySelector('form').onsubmit=e=>{e.preventDefault();const t=$('query').value.trim();if(t&&!busy){$('query').value='';send(t)}}
