@@ -11,3 +11,8 @@ runs/
 .DS_Store
 .models/
 *.onnx
+*.gguf
+accounts.json
+*.access.json
+incidents.zip
+text_tokenized.txt.gz

@@ -34,9 +34,17 @@ class Metrics:
                 "refine",
                 "planner_fallback",
                 "handoff",
+                "local_plan",
+                "requery",
+                "retry_search",
+                "recover_search",
+                "avoid_repeat",
             ):
                 if step in state["trace"]:
                     self.counts[step] += 1
+            for key in ("calls", "tokens"):
+                if key in state.get("decision", {}):
+                    self.counts["local_" + key] += state["decision"][key]
 
     def confirm(self, replay):
         with self.lock:

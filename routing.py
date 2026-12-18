@@ -59,7 +59,7 @@ def projection(text):
     for match in mentions:
         prefix = text[: match.start()].rstrip()
         if re.search(
-            r"(?:并非|不是|不用|没用|没有用|没有接|没接|未接|不走|不通过|不用的是|没插|未使用|排除)(?:的?是|用|通过|在用|的)?$",
+            r"(?:并非|不是|不用|没用|没有用|没有连接|没有接|没接|未接|不走|不通过|不用的是|没插|未使用|排除)(?:的?是|用|通过|在用|的)?$",
             prefix,
         ):
             continue

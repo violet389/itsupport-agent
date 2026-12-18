@@ -1,7 +1,6 @@
 """Bounded, read-only support planning. Only trusted code renders user replies."""
 
 import os
-import re
 import time
 from pathlib import Path
 
@@ -61,7 +60,7 @@ def select(context, actions):
     return data["action"]
 
 
-def resolve(state, use_model):
+def resolve(state, use_model, *, retry_transient=False):
     topic = state["topic"]
     query = state["issue"]
     if state.get("followup") or state.get("clarifying"):
@@ -145,10 +144,22 @@ def resolve(state, use_model):
         elif action in ("search", "refine"):
             text = query if action == "search" else cues[0]
             try:
-                if KB.cross:
-                    from adaptive import evidence
 
-                    hits = evidence(KB, text, topic, preferred, seen, trace)
+                def lookup(text=text):
+                    if KB.cross:
+                        from adaptive import evidence
+
+                        return evidence(KB, text, topic, preferred, seen, trace)
+                    return KB.lookup(text, topic, k=3)
+
+                try:
+                    hits = lookup()
+                except (OSError, RuntimeError):
+                    if not retry_transient or "retry_search" in trace:
+                        raise
+                    trace.append("retry_search")
+                    hits = lookup()
+                if KB.cross:
                     attempted.add("refine")
                     if not hits:
                         trace.append("clarify")
@@ -158,8 +169,6 @@ def resolve(state, use_model):
                             else "手册证据不足，请补充故障现象、错误提示或转人工。",
                             "clarify",
                         )
-                else:
-                    hits = KB.lookup(text, topic, k=3)
                 for hit in hits:
                     doc = guide(hit["id"])
                     if (

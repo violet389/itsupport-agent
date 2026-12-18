@@ -10,9 +10,8 @@ from langgraph.graph import END, START, StateGraph
 
 from model import ask
 from planner import resolve
-from routing import projection
 from prompts import EXTRACT, routing_input
-from routing import classify, hints
+from routing import classify, hints, projection
 from toolbox import KB, choose
 
 SERVICE = {
@@ -44,6 +43,8 @@ class State(TypedDict, total=False):
     recovery: bool
     preferences: dict
     recalled: dict
+    decision: dict
+    experience: dict
 
 
 def model_enabled(s):
@@ -155,7 +156,7 @@ def route(s):
         if match and match[1] not in {"是", "的", "里", "内"}:
             fields[k] = match[1]
     if topic == "software" and "软件" not in fields:
-        product = re.search("Office|Visio|Excel", text, re.I)
+        product = re.search("Office|Visio|Excel", text, re.IGNORECASE)
         if product:
             fields["软件"] = product[0]
     # Only re-use details when the user explicitly selects the remembered device.
@@ -170,16 +171,19 @@ def route(s):
         recalled = {}
     if all(k in fields for k in labels):
         recalled = {}
-    escalate = s.get("escalate", False) or any(
-        w in text
-        for w in (
-            "仍未解决",
-            "没解决",
-            "未解决",
-            "还不行",
-            "不行",
-            "提交工单",
-            "转人工",
+    escalate = (
+        s.get("escalate", False)
+        or (s.get("phase") == "guide" and "不行" in text)
+        or any(
+            w in text
+            for w in (
+                "仍未解决",
+                "没解决",
+                "未解决",
+                "还不行",
+                "提交工单",
+                "转人工",
+            )
         )
     )
     return {
@@ -222,6 +226,24 @@ def collect(s):
 
 
 def retrieve(s):
+    if os.getenv("DESK_LOCAL_AGENT") == "1" and not s.get("recovery"):
+        from decision import run
+
+        return run(s)
+    if s.get("experience", {}).get("outcome") == "failed":
+        prior = s["experience"]["id"]
+        return resolve(
+            {
+                **s,
+                "trace": s["trace"] + ["avoid_repeat"],
+                "guides_seen": s.get("guides_seen", []) + [prior],
+            },
+            False,
+        )
+    if os.getenv("DESK_LOCAL_AGENT") in {"auto", "recovery"} and not s.get("recovery"):
+        from decision import recover
+
+        return recover(s, retry_transient=os.getenv("DESK_LOCAL_AGENT") == "auto")
     if s["topic"] == "projector":
         count, mode = projection(s["text"])
         if not count:

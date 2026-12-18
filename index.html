@@ -21,6 +21,7 @@ section:has(#team:not([hidden])) #feed{height:clamp(220px,35vh,380px)}
 @media(max-width:740px){.layout{grid-template-columns:1fr}section,aside{padding:16px}#feed{height:34vh}}
 </style>
 <main><header><b>ITSupport Agent <small> / 企业 IT 智能服务助手</small></b><button id="reset">新对话</button></header>
+<div class="bar" id="auth" hidden><label for="token">服务台访问令牌</label><input id="token" type="password" autocomplete="off" placeholder="仅本页使用，刷新后清除"><button id="logout">退出</button></div>
 <div class="layout"><section>
 <h1>遇到了什么问题？</h1>
 <small>先查阅手册。需要人工处理时，请核对并确认工单。</small>
@@ -35,6 +36,7 @@ section:has(#team:not([hidden])) #feed{height:clamp(220px,35vh,380px)}
 <div class="steps"><span>描述</span><span>补充</span><span>核对</span><span>建单</span><span>接收</span></div>
 <details id="debug" hidden><summary>查看运行记录</summary><pre id="trace"></pre></details><hr>
 <h2>参考手册</h2><pre id="refs">暂无引用</pre><hr>
+<div id="feedback" hidden><small>为这台已保存的设备记住本次手册效果，保留 30 天。</small><div class="bar"><button id="worked">记为有效</button><button id="failed">记为无效</button></div></div>
 <h2>设备记忆</h2><small id="device">默认不保存，主动记住后保留 30 天。</small><div class="bar"><button id="save" hidden>记住设备与故障标签</button><button id="forget" hidden>清除记忆</button></div><hr>
 <h2>工单</h2><pre id="ticket">尚未生成</pre>
 <div id="revision" hidden><div id="fields"></div><div class="bar"><button id="revise" class="cta">更新草稿</button><button id="undo">放弃修改</button></div></div>
@@ -89,7 +91,7 @@ async function retryJob(text){
   busy=true
   const index=current
   try{
-    const res=await fetch('/team',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,capacity:5-jobs.length})})
+    const res=await fetch('/team',{method:'POST',headers:headers(false),body:JSON.stringify({text,capacity:5-jobs.length})})
     const data=await res.json()
     if(!res.ok)throw Error(typeof data.detail==='string'?data.detail:'请检查输入')
     jobs.splice(index,1,...data.items)
@@ -102,7 +104,7 @@ async function distribute(text){
   if(busy||current>=0)return
   busy=true;buttons([]);stage('正在分派任务',1)
   try{
-    const res=await fetch('/team',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})})
+    const res=await fetch('/team',{method:'POST',headers:headers(false),body:JSON.stringify({text})})
     const data=await res.json()
     if(!res.ok)throw Error(typeof data.detail==='string'?data.detail:'请检查输入')
     jobs=data.items;$('mode').hidden=true
@@ -126,8 +128,26 @@ function buttons(options){
   }
 }
 const examples={projector:'会议室=A301 型号=PX8',printer:'位置=二楼 编号=P02',audio:'位置=B208',network:'位置=三楼',software:'软件=Visio 用途=绘制流程图'}
-const headers=()=>({'Content-Type':'application/json',...(localStorage.deviceKey?{'X-Device-Key':localStorage.deviceKey}:{})})
+fetch('/health').then(r=>r.json()).then(data=>{$('auth').hidden=!data.access_control}).catch(()=>{})
+$('logout').onclick=()=>{$('token').value='';location.reload()}
+const headers=(device=true)=>({'Content-Type':'application/json',
+  ...(!$('auth').hidden && $('token').value?{Authorization:'Bearer '+$('token').value}:{}),
+  ...(device && localStorage.deviceKey?{'X-Device-Key':localStorage.deviceKey}:{})})
+async function feedback(outcome){
+  if(busy || !state.sources?.length)return
+  busy=true
+  try{
+    const data={session:state.session,version:state.version,guide:state.sources[0].id,outcome}
+    const res=await fetch('/feedback',{method:'POST',headers:headers(),body:JSON.stringify(data)})
+    if(!res.ok)throw Error()
+    bubble(outcome==='solved'?'已记录本次有效方案。':'已记录。下次使用这台已存设备时会避开这份手册。')
+    $('feedback').hidden=true
+  }catch{bubble('请先记住当前设备，再记录手册效果。')}finally{busy=false}
+}
+$('worked').onclick=()=>feedback('solved')
+$('failed').onclick=()=>feedback('failed')
 function memoryUI(){
+  $('feedback').hidden=!(localStorage.deviceKey && state.phase==='guide' && state.sources?.length)
   $('save').hidden=!(state.topic && state.topic!=='software' && ['guide','draft'].includes(state.phase))
   $('forget').hidden=!localStorage.deviceKey
   $('device').textContent=localStorage.deviceKey?'本浏览器已启用设备与故障标签记忆，有效期 30 天。':'仅在点击后保存设备字段和故障标签 30 天。共享设备请勿开启。'

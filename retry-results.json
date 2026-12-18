@@ -1,0 +1,2713 @@
+{
+  "baseline": {
+    "stats": {
+      "n": 35,
+      "completed": 32,
+      "injected": 5,
+      "recovered": 2,
+      "calls": 0,
+      "tokens": 0,
+      "fallback_cases": 0,
+      "p95_ms": 31
+    },
+    "rows": [
+      {
+        "expected": "PR-01",
+        "got": "PR-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 31,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "printer",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:PR-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "PR-01",
+        "got": "PR-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "printer",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:PR-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "PR-01",
+        "got": "PR-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "printer",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:PR-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "PR-01",
+        "got": "PR-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "printer",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:PR-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "PR-01",
+        "got": "guide",
+        "completed": false,
+        "fault_requested": true,
+        "fault_injected": true,
+        "elapsed_ms": 21,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "printer",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "search_unavailable",
+            "handoff",
+            "abstain",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "NET-01",
+        "got": "NET-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 27,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "network",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:NET-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "NET-01",
+        "got": "NET-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 17,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "network",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:NET-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "NET-01",
+        "got": "NET-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 17,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "network",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:NET-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "NET-01",
+        "got": "NET-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "network",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:NET-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "NET-01",
+        "got": "guide",
+        "completed": false,
+        "fault_requested": true,
+        "fault_injected": true,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "network",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "search_unavailable",
+            "handoff",
+            "abstain",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AU-01",
+        "got": "AU-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 17,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "audio",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AU-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AU-01",
+        "got": "AU-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "audio",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AU-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AU-01",
+        "got": "AU-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "audio",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AU-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AU-01",
+        "got": "AU-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 15,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "audio",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AU-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AU-01",
+        "got": "guide",
+        "completed": false,
+        "fault_requested": true,
+        "fault_injected": true,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "audio",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "search_unavailable",
+            "handoff",
+            "abstain",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AV-01",
+        "got": "AV-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 18,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AV-01",
+        "got": "AV-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 17,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AV-01",
+        "got": "AV-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 23,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AV-01",
+        "got": "AV-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 29,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AV-01",
+        "got": "AV-01",
+        "completed": true,
+        "fault_requested": true,
+        "fault_injected": true,
+        "elapsed_ms": 17,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "search_unavailable",
+            "refine",
+            "found",
+            "guide:AV-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AV-02",
+        "got": "AV-02",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-02",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AV-02",
+        "got": "AV-02",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 17,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-02",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AV-02",
+        "got": "AV-02",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 17,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-02",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AV-02",
+        "got": "AV-02",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-02",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AV-02",
+        "got": "AV-02",
+        "completed": true,
+        "fault_requested": true,
+        "fault_injected": true,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "search_unavailable",
+            "refine",
+            "found",
+            "guide:AV-02",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "clarify",
+        "got": "clarify",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 32,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "clarify",
+            "review"
+          ],
+          [
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-02"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "clarify",
+        "got": "clarify",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 31,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "clarify",
+            "review"
+          ],
+          [
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-02"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "clarify",
+        "got": "clarify",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 30,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "clarify",
+            "review"
+          ],
+          [
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-02"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "clarify",
+        "got": "clarify",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 30,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "clarify",
+            "review"
+          ],
+          [
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-02"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "clarify",
+        "got": "clarify",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 30,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "clarify",
+            "review"
+          ],
+          [
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-02"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "incident",
+        "got": "incident",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 15,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "network",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "incident_match",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "incident",
+        "got": "incident",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 15,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "network",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "incident_match",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "incident",
+        "got": "incident",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "network",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "incident_match",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "incident",
+        "got": "incident",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "network",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "incident_match",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "incident",
+        "got": "incident",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "network",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "incident_match",
+            "review"
+          ]
+        ],
+        "fallback": false
+      }
+    ]
+  },
+  "retry": {
+    "stats": {
+      "n": 35,
+      "completed": 35,
+      "injected": 5,
+      "recovered": 5,
+      "calls": 0,
+      "tokens": 0,
+      "fallback_cases": 0,
+      "p95_ms": 34
+    },
+    "rows": [
+      {
+        "expected": "PR-01",
+        "got": "PR-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 18,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "printer",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:PR-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "PR-01",
+        "got": "PR-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "printer",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:PR-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "PR-01",
+        "got": "PR-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 15,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "printer",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:PR-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "PR-01",
+        "got": "PR-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "printer",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:PR-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "PR-01",
+        "got": "PR-01",
+        "completed": true,
+        "fault_requested": true,
+        "fault_injected": true,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "printer",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:PR-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "NET-01",
+        "got": "NET-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "network",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:NET-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "NET-01",
+        "got": "NET-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "network",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:NET-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "NET-01",
+        "got": "NET-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "network",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:NET-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "NET-01",
+        "got": "NET-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "network",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:NET-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "NET-01",
+        "got": "NET-01",
+        "completed": true,
+        "fault_requested": true,
+        "fault_injected": true,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "network",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:NET-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AU-01",
+        "got": "AU-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "audio",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AU-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AU-01",
+        "got": "AU-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 17,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "audio",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AU-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AU-01",
+        "got": "AU-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 50,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "audio",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AU-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AU-01",
+        "got": "AU-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "audio",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AU-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AU-01",
+        "got": "AU-01",
+        "completed": true,
+        "fault_requested": true,
+        "fault_injected": true,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "audio",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AU-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AV-01",
+        "got": "AV-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AV-01",
+        "got": "AV-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AV-01",
+        "got": "AV-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AV-01",
+        "got": "AV-01",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AV-01",
+        "got": "AV-01",
+        "completed": true,
+        "fault_requested": true,
+        "fault_injected": true,
+        "elapsed_ms": 18,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-01",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AV-02",
+        "got": "AV-02",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-02",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AV-02",
+        "got": "AV-02",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-02",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AV-02",
+        "got": "AV-02",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-02",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AV-02",
+        "got": "AV-02",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-02",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "AV-02",
+        "got": "AV-02",
+        "completed": true,
+        "fault_requested": true,
+        "fault_injected": true,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-02",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "clarify",
+        "got": "clarify",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 32,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "clarify",
+            "review"
+          ],
+          [
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-02"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "clarify",
+        "got": "clarify",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 34,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "clarify",
+            "review"
+          ],
+          [
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-02"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "clarify",
+        "got": "clarify",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 29,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "clarify",
+            "review"
+          ],
+          [
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-02"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "clarify",
+        "got": "clarify",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 30,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "clarify",
+            "review"
+          ],
+          [
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-02"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "clarify",
+        "got": "clarify",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 30,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "projector",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "clarify",
+            "review"
+          ],
+          [
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "no_incident",
+            "search",
+            "found",
+            "guide:AV-02"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "incident",
+        "got": "incident",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 15,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "network",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "incident_match",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "incident",
+        "got": "incident",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "network",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "incident_match",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "incident",
+        "got": "incident",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 15,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "network",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "incident_match",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "incident",
+        "got": "incident",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 16,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "network",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "incident_match",
+            "review"
+          ]
+        ],
+        "fallback": false
+      },
+      {
+        "expected": "incident",
+        "got": "incident",
+        "completed": true,
+        "fault_requested": false,
+        "fault_injected": false,
+        "elapsed_ms": 14,
+        "calls": 0,
+        "tokens": 0,
+        "traces": [
+          [
+            "supervisor",
+            "network",
+            "route",
+            "validate",
+            "plan",
+            "status",
+            "incident_match",
+            "review"
+          ]
+        ],
+        "fallback": false
+      }
+    ]
+  },
+  "additional": {
+    "baseline": {
+      "stats": {
+        "n": 14,
+        "completed": 14,
+        "injected": 0,
+        "recovered": 0,
+        "calls": 0,
+        "tokens": 0,
+        "fallback_cases": 0,
+        "p95_ms": 29
+      },
+      "rows": [
+        {
+          "expected": "PR-01",
+          "got": "PR-01",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 19,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "printer",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "guide:PR-01",
+              "review"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "PR-01",
+          "got": "PR-01",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 17,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "printer",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "guide:PR-01",
+              "review"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "NET-01",
+          "got": "NET-01",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 16,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "network",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "guide:NET-01",
+              "review"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "NET-01",
+          "got": "NET-01",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 15,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "network",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "guide:NET-01",
+              "review"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "AU-01",
+          "got": "AU-01",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 16,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "audio",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "guide:AU-01",
+              "review"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "AU-01",
+          "got": "AU-01",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 16,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "audio",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "guide:AU-01",
+              "review"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "AV-01",
+          "got": "AV-01",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 16,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "projector",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "guide:AV-01",
+              "review"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "AV-01",
+          "got": "AV-01",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 16,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "projector",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "guide:AV-01",
+              "review"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "AV-02",
+          "got": "AV-02",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 17,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "projector",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "guide:AV-02",
+              "review"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "AV-02",
+          "got": "AV-02",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 16,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "projector",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "guide:AV-02",
+              "review"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "clarify",
+          "got": "clarify",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 31,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "projector",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "clarify",
+              "review"
+            ],
+            [
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "guide:AV-02"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "clarify",
+          "got": "clarify",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 29,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "projector",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "clarify",
+              "review"
+            ],
+            [
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "guide:AV-02"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "incident",
+          "got": "incident",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 15,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "network",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "incident_match",
+              "review"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "incident",
+          "got": "incident",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 15,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "network",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "incident_match",
+              "review"
+            ]
+          ],
+          "fallback": false
+        }
+      ]
+    },
+    "retry": {
+      "stats": {
+        "n": 14,
+        "completed": 14,
+        "injected": 0,
+        "recovered": 0,
+        "calls": 0,
+        "tokens": 0,
+        "fallback_cases": 0,
+        "p95_ms": 32
+      },
+      "rows": [
+        {
+          "expected": "PR-01",
+          "got": "PR-01",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 16,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "printer",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "guide:PR-01",
+              "review"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "PR-01",
+          "got": "PR-01",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 16,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "printer",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "guide:PR-01",
+              "review"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "NET-01",
+          "got": "NET-01",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 15,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "network",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "guide:NET-01",
+              "review"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "NET-01",
+          "got": "NET-01",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 16,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "network",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "guide:NET-01",
+              "review"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "AU-01",
+          "got": "AU-01",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 16,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "audio",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "guide:AU-01",
+              "review"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "AU-01",
+          "got": "AU-01",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 16,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "audio",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "guide:AU-01",
+              "review"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "AV-01",
+          "got": "AV-01",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 16,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "projector",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "guide:AV-01",
+              "review"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "AV-01",
+          "got": "AV-01",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 16,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "projector",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "guide:AV-01",
+              "review"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "AV-02",
+          "got": "AV-02",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 16,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "projector",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "guide:AV-02",
+              "review"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "AV-02",
+          "got": "AV-02",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 16,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "projector",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "guide:AV-02",
+              "review"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "clarify",
+          "got": "clarify",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 34,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "projector",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "clarify",
+              "review"
+            ],
+            [
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "guide:AV-02"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "clarify",
+          "got": "clarify",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 32,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "projector",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "clarify",
+              "review"
+            ],
+            [
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "no_incident",
+              "search",
+              "found",
+              "guide:AV-02"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "incident",
+          "got": "incident",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 15,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "network",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "incident_match",
+              "review"
+            ]
+          ],
+          "fallback": false
+        },
+        {
+          "expected": "incident",
+          "got": "incident",
+          "completed": true,
+          "fault_requested": false,
+          "fault_injected": false,
+          "elapsed_ms": 17,
+          "calls": 0,
+          "tokens": 0,
+          "traces": [
+            [
+              "supervisor",
+              "network",
+              "route",
+              "validate",
+              "plan",
+              "status",
+              "incident_match",
+              "review"
+            ]
+          ],
+          "fallback": false
+        }
+      ]
+    }
+  }
+}

@@ -7,6 +7,8 @@ import time
 
 from fastapi import HTTPException
 
+from access import principal
+
 TTL = 30 * 86400
 DEVICE_FIELDS = {
     "projector": ("会议室", "型号"),
@@ -22,10 +24,14 @@ CREATE TABLE IF NOT EXISTS devices (
 CREATE INDEX IF NOT EXISTS device_expiry ON devices(expires);
 CREATE TABLE IF NOT EXISTS incidents(owner TEXT,topic TEXT,description TEXT,fields TEXT,expires INTEGER,
  PRIMARY KEY(owner,topic,description,fields));
+CREATE TABLE IF NOT EXISTS outcomes(owner TEXT,topic TEXT,fields TEXT,guide TEXT,outcome TEXT,expires INTEGER,
+ PRIMARY KEY(owner,topic,fields,guide));
 """
 
 
 def digest(key):
+    if principal.get():
+        key = principal.get() + "\0" + key
     return hashlib.sha256(key.encode()).hexdigest()
 
 
@@ -82,7 +88,9 @@ def remember(c, key, state):
 
         # Retain symptom phrases only, never a free-form transcript.
         pattern = r"无法连接|打不开|无信号|没画面|黑屏|无线投屏|有线连接|投影|离线|脱机|队列|卡纸|打印|不出纸|断网|掉线|办公网|WiFi|无法上网|麦克风|静音|听不见|没有声音|话筒|耳机"
-        label = " ".join(dict.fromkeys(re.findall(pattern, state["issue"], re.I)))[:96]
+        label = " ".join(
+            dict.fromkeys(re.findall(pattern, state["issue"], re.IGNORECASE))
+        )[:96]
         if label:
             owner = digest(key)
             c.execute(
@@ -99,6 +107,48 @@ def remember(c, key, state):
 def forget(c, key):
     c.execute("DELETE FROM devices WHERE owner=?", (digest(key),))
     c.execute("DELETE FROM incidents WHERE owner=?", (digest(key),))
+    c.execute("DELETE FROM outcomes WHERE owner=?", (digest(key),))
+
+
+def outcome(c, key, state, ref, result):
+    topic = state.get("topic")
+    fields = state.get("fields", {})
+    if (
+        not key
+        or topic not in DEVICE_FIELDS
+        or state.get("phase") != "guide"
+        or ref not in [s["id"] for s in state.get("sources", [])]
+    ):
+        raise HTTPException(409, "需要已授权设备与当前会话的手册")
+    if recall(c, key).get(topic) != fields:
+        raise HTTPException(409, "设备未授权或已变更")
+    c.execute("DELETE FROM outcomes WHERE expires<=?", (int(time.time()),))
+    c.execute(
+        "INSERT OR REPLACE INTO outcomes VALUES(?,?,?,?,?,?)",
+        (
+            digest(key),
+            topic,
+            json.dumps(fields, sort_keys=True),
+            ref,
+            result,
+            int(time.time()) + TTL,
+        ),
+    )
+
+
+def experience(c, key, topic, fields):
+    if (
+        not key
+        or not fields
+        or topic not in DEVICE_FIELDS
+        or recall(c, key).get(topic) != fields
+    ):
+        return {}
+    row = c.execute(
+        "SELECT guide,outcome FROM outcomes WHERE owner=? AND topic=? AND fields=? AND expires>? ORDER BY rowid DESC LIMIT 1",
+        (digest(key), topic, json.dumps(fields, sort_keys=True), int(time.time())),
+    ).fetchone()
+    return {"id": row[0], "outcome": row[1]} if row else {}
 
 
 def matches(c, key, query, allowed, kb):

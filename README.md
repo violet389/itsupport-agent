@@ -1,5 +1,15 @@
 # ITSupport Agent · 企业 IT 智能服务助手
 
+## 本地模型、真实工单和可靠性验证
+
+[运行方法与评测口径](OPERATIONS.md) · [模型规划](decision.py) · [只读坐席接口](advisory.py) · [公开数据报告](public-results.json) · [并发与投递](operations-results.json)
+
+**什么时候值得让大模型介入？** 在 35 个合成开发任务里，全程使用 Qwen2.5-1.5B 规划完成 29 个。改为只在检索失败时调用，完成 35 个，模型请求从 115 次降到 6 次。增加原样重试的对照同样完成 35 个。因此推荐先重试短暂异常，证据仍然不足再交给模型。设置 `DESK_LOCAL_AGENT=auto` 启用，默认关闭。[五组对照与额外 14 个任务](OPERATIONS.md#什么时候调用模型)
+
+- 坐席可检索 **167,765 个 Ask Ubuntu 历史问题**。用 186 个有正例的标注查询做全库检索，返回的前三个链接中有正确匹配的查询共 100 个。链接只供参考。
+- 从 ServiceNow 事件日志评估转派风险。时间留出的 **4,620 张工单**中，接口建议复核 727 张，其中 576 张随后转派，召回率 32.45%。该模型只能辅助分诊。
+- 增加角色鉴权、会话归属校验、手册效果反馈与 HTTPS 工单网关适配。8 线程演练中，256 次确认生成 64 张工单，模拟回执丢失后仍仅 64 条接收记录。尚未接入真实企业租户。
+
 ## 端到端验收
 
 [八条连接方式对照](tests/test_modes.py) 覆盖明确连接、否定纠正、单纯排除与同时提及两种模式。规划器仅在证据支持单一模式时引用对应手册。设置下方的模型目录后，运行 `python -m pytest tests/test_modes.py -q` 可复测带神经重排的路径。Windows 下若 pytest 捕获输出时 FAISS 初始化失败，可使用 `python -c "import faiss,pytest; raise SystemExit(pytest.main(['tests/test_modes.py','-q']))"`。

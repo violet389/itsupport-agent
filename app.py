@@ -5,11 +5,13 @@ import sqlite3
 import time
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+import access
 import delivery
 import memory
 import observability
@@ -44,6 +46,11 @@ class SaveDevice(BaseModel):
     version: int = Field(ge=1)
 
 
+class Feedback(SaveDevice):
+    guide: str = Field(pattern=r"^[A-Z]{2,4}-[0-9]{2}$")
+    outcome: Literal["solved", "failed"]
+
+
 class Confirm(BaseModel):
     model_config = ConfigDict(extra="forbid")
     session: str = Field(pattern="^[a-f0-9]{32}$")
@@ -57,6 +64,7 @@ class Revision(Confirm):
 
 def make_app(db):
     api = FastAPI(title="ITSupport Agent · IT Service Desk")
+    access.install(api)
 
     metrics = Metrics()
     router = None
@@ -64,6 +72,11 @@ def make_app(db):
         from triage import from_directory
 
         router = from_directory(Path(directory))
+
+    if folder := os.getenv("DESK_PUBLIC_DIR"):
+        from advisory import attach
+
+        attach(api, Path(folder), router)
 
     @api.post("/triage")
     def suggest_queue(ticket: IncomingTicket):
@@ -96,9 +109,11 @@ def make_app(db):
         );""")
 
         c.executescript(memory.SCHEMA)
+        c.executescript(access.SCHEMA)
         c.executescript(delivery.SCHEMA)
 
     def load(c, sid):
+        access.require(c, sid)
         row = c.execute(
             "SELECT version,state FROM sessions WHERE id=?", (sid,)
         ).fetchone()
@@ -120,6 +135,8 @@ def make_app(db):
             "encoder": "bge-small-zh-v1.5" if KB.semantic else "hash",
             "prompt_version": VERSION,
             "model_enabled": os.getenv("DESK_LLM") == "1",
+            "local_planner": os.getenv("DESK_LOCAL_AGENT") in {"1", "recovery", "auto"},
+            "access_control": os.getenv("DESK_ACCESS_FILE") is not None,
         }
 
     @api.post("/memory")
@@ -140,6 +157,18 @@ def make_app(db):
             memory.forget(c, x_device_key)
         return {"forgotten": True}
 
+    @api.post("/feedback")
+    def feedback(
+        body: Feedback, x_device_key: str = Header(min_length=40, max_length=64)
+    ):
+        with connect() as c:
+            c.execute("BEGIN IMMEDIATE")
+            version, state = load(c, body.session)
+            if version != body.version:
+                raise HTTPException(409, "会话已更新")
+            memory.outcome(c, x_device_key, state, body.guide, body.outcome)
+        return {"recorded": True}
+
     @api.post("/team")
     def triage(msg: TeamMessage):
         try:
@@ -157,6 +186,7 @@ def make_app(db):
                 s = item["state"]
                 s["turns"] = memory.recent_turns(s)
                 sid = secrets.token_hex(16)
+                access.bind(c, sid)
                 c.execute(
                     "INSERT INTO sessions VALUES (?,1,?)",
                     (sid, json.dumps(s, ensure_ascii=False)),
@@ -193,6 +223,8 @@ def make_app(db):
         # No SQLite write lock while inference is in flight.
         # Preferences cannot enter the model prompt or the stored session until accepted.
         state.pop("recalled", None)
+        state.pop("decision", None)
+        state.pop("experience", None)
         with connect() as c:
             similar = memory.matches(
                 c, x_device_key, state.get("issue", msg.text), preferences, KB
@@ -211,15 +243,24 @@ def make_app(db):
             )
         ):
             raise HTTPException(409, "设备建议已变化或失效，请重新核对")
+        prior_result = {}
+        if accepting and not any(
+            k in suggestion and suggestion[k] != v
+            for k, v in state.get("fields", {}).items()
+        ):
+            with connect() as c:
+                prior_result = memory.experience(c, x_device_key, topic, suggestion)
         new = agent.invoke(
             {
                 **state,
+                "experience": prior_result,
                 "text": msg.text,
                 "preferences": preferences,
                 "recalled": suggestion,
             }
         )
         new.pop("preferences", None)
+        new.pop("experience", None)
         recalled = new.pop("recalled", {})
         if new["phase"] != "collect":
             recalled = {}
@@ -253,6 +294,7 @@ def make_app(db):
                 if not count:
                     raise HTTPException(409, "会话已更新")
             else:
+                access.bind(c, sid)
                 c.execute("INSERT INTO sessions VALUES (?,1,?)", (sid, payload))
         metrics.chat(new)
         observability.record(new)
@@ -297,6 +339,7 @@ def make_app(db):
     @api.post("/ticket")
     def ticket_status(command: Confirm):
         with connect() as c:
+            access.require(c, command.session)
             result = delivery.status(c, command.session, command.request)
         if not result:
             raise HTTPException(404, "未找到对应工单")
@@ -306,6 +349,7 @@ def make_app(db):
     def confirm(command: Confirm):
         with connect() as c:
             c.execute("BEGIN IMMEDIATE")
+            access.require(c, command.session)
             old = c.execute(
                 "SELECT id FROM tickets WHERE session=? AND request=?",
                 (command.session, command.request),

@@ -1,0 +1,35 @@
+{
+  "mode": "in-process TestClient, SQLite, simulated gateway, no LLM on writes",
+  "threads": 8,
+  "drafts": 64,
+  "cross_owner_denied": 64,
+  "confirm_requests": 256,
+  "tickets": 64,
+  "confirm_p95_ms": 322,
+  "simulated_requests": 128,
+  "receiver_records": 64,
+  "assist_tools": [
+    "similar:found",
+    "queue:review",
+    "risk:standard"
+  ],
+  "local_assist": [
+    {
+      "actions": [
+        "queue:review",
+        "similar:found",
+        "risk:standard"
+      ],
+      "tokens": 408
+    },
+    {
+      "actions": [
+        "similar:empty",
+        "queue:review",
+        "risk:standard",
+        "rewrite:empty"
+      ],
+      "tokens": 580
+    }
+  ]
+}

@@ -1,14 +1,59 @@
-"""Deliver to a separate local demonstration database. Never contacts a remote service."""
+"""Local delivery by default. Explicit --gateway enables an HTTPS ITSM adapter."""
 
 import argparse
 import json
 import os
+import re
 import sqlite3
 import time
 from contextlib import closing
 from pathlib import Path
 
+import httpx
+
 from delivery import dispatch, requeue
+
+
+class Gateway:
+    def __init__(self, url, token, *, transport=None):
+        parsed = httpx.URL(url)
+        if (
+            parsed.scheme != "https"
+            or not parsed.host
+            or parsed.userinfo
+            or parsed.query
+            or parsed.fragment
+            or not token.strip()
+        ):
+            raise ValueError("Expected an explicit HTTPS endpoint and token")
+        self.url, self.token, self.transport = parsed, token, transport
+
+    def __call__(self, event, payload):
+        try:
+            with httpx.Client(
+                transport=self.transport,
+                timeout=5,
+                trust_env=False,
+                follow_redirects=False,
+            ) as client:
+                response = client.post(
+                    self.url,
+                    headers={
+                        "Authorization": "Bearer " + self.token,
+                        "Idempotency-Key": event,
+                    },
+                    json=payload,
+                )
+                if response.status_code not in (200, 201):
+                    raise OSError("Unacknowledged")
+                ack = response.json()
+                if ack["event"] != event or not re.fullmatch(
+                    r"[a-zA-Z0-9_-]{1,80}", ack["receipt"]
+                ):
+                    raise ValueError("Receipt mismatch")
+                return ack["receipt"]
+        except (httpx.HTTPError, ValueError, TypeError, KeyError):
+            raise OSError("No verified receipt") from None
 
 
 class DemoDesk:
@@ -34,6 +79,11 @@ class DemoDesk:
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument(
+        "--gateway",
+        action="store_true",
+        help="Send confirmed tickets to the configured HTTPS gateway",
+    )
     p.add_argument("--db", type=Path, default=Path(os.getenv("DESK_DB", "desk.db")))
     group = p.add_mutually_exclusive_group()
     group.add_argument("--once", action="store_true")
@@ -44,7 +94,11 @@ def main():
     if args.requeue is not None:
         print("queued" if requeue(args.db, args.requeue) else "unchanged")
         return
-    receiver = DemoDesk(args.db.with_suffix(".receiver.db"))
+    receiver = (
+        Gateway(os.environ["DESK_ITSM_URL"], os.environ["DESK_ITSM_TOKEN"])
+        if args.gateway
+        else DemoDesk(args.db.with_suffix(".receiver.db"))
+    )
     while True:
         outcome = dispatch(args.db, receiver)
         if outcome != "idle" or args.once:
