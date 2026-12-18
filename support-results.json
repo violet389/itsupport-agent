@@ -1,0 +1,304 @@
+{
+  "mode": "BGE + cross-encoder, offline orchestration, synthetic API cases",
+  "retrieval_hit_at_1": [
+    17,
+    18
+  ],
+  "tool_policy_accuracy": [
+    12,
+    12
+  ],
+  "task_completion": [
+    12,
+    12
+  ],
+  "retrieval": [
+    {
+      "expected": "AV-01",
+      "top": "AV-01"
+    },
+    {
+      "expected": "AV-01",
+      "top": "AV-02"
+    },
+    {
+      "expected": "AV-01",
+      "top": "AV-01"
+    },
+    {
+      "expected": "AV-02",
+      "top": "AV-02"
+    },
+    {
+      "expected": "AV-02",
+      "top": "AV-02"
+    },
+    {
+      "expected": "AV-02",
+      "top": "AV-02"
+    },
+    {
+      "expected": "PR-01",
+      "top": "PR-01"
+    },
+    {
+      "expected": "PR-01",
+      "top": "PR-01"
+    },
+    {
+      "expected": "PR-01",
+      "top": "PR-01"
+    },
+    {
+      "expected": "SW-01",
+      "top": "SW-01"
+    },
+    {
+      "expected": "SW-01",
+      "top": "SW-01"
+    },
+    {
+      "expected": "SW-01",
+      "top": "SW-01"
+    },
+    {
+      "expected": "NET-01",
+      "top": "NET-01"
+    },
+    {
+      "expected": "NET-01",
+      "top": "NET-01"
+    },
+    {
+      "expected": "NET-01",
+      "top": "NET-01"
+    },
+    {
+      "expected": "AU-01",
+      "top": "AU-01"
+    },
+    {
+      "expected": "AU-01",
+      "top": "AU-01"
+    },
+    {
+      "expected": "AU-01",
+      "top": "AU-01"
+    }
+  ],
+  "tasks": [
+    {
+      "expected": "guide:PR-01",
+      "selected": "guide:PR-01",
+      "complete": true,
+      "trace": [
+        "supervisor",
+        "printer",
+        "route",
+        "validate",
+        "plan",
+        "status",
+        "no_incident",
+        "search",
+        "rewrite",
+        "cross_rank",
+        "found",
+        "guide:PR-01",
+        "review"
+      ]
+    },
+    {
+      "expected": "guide:AV-02",
+      "selected": "guide:AV-02",
+      "complete": true,
+      "trace": [
+        "supervisor",
+        "projector",
+        "route",
+        "validate",
+        "plan",
+        "status",
+        "no_incident",
+        "search",
+        "rewrite",
+        "cross_rank",
+        "found",
+        "guide:AV-02",
+        "review"
+      ]
+    },
+    {
+      "expected": "guide:AV-01",
+      "selected": "guide:AV-01",
+      "complete": true,
+      "trace": [
+        "supervisor",
+        "projector",
+        "route",
+        "validate",
+        "plan",
+        "status",
+        "no_incident",
+        "search",
+        "rewrite",
+        "cross_rank",
+        "found",
+        "guide:AV-01",
+        "review"
+      ]
+    },
+    {
+      "expected": "clarify",
+      "selected": "clarify",
+      "complete": true,
+      "trace": [
+        "supervisor",
+        "projector",
+        "route",
+        "validate",
+        "plan",
+        "status",
+        "no_incident",
+        "search",
+        "rewrite",
+        "cross_rank",
+        "low_evidence",
+        "clarify",
+        "review"
+      ]
+    },
+    {
+      "expected": "guide:NET-01",
+      "selected": "guide:NET-01",
+      "complete": true,
+      "trace": [
+        "supervisor",
+        "network",
+        "route",
+        "validate",
+        "plan",
+        "status",
+        "no_incident",
+        "search",
+        "rewrite",
+        "cross_rank",
+        "found",
+        "guide:NET-01",
+        "review"
+      ]
+    },
+    {
+      "expected": "guide:AU-01",
+      "selected": "guide:AU-01",
+      "complete": true,
+      "trace": [
+        "supervisor",
+        "audio",
+        "route",
+        "validate",
+        "plan",
+        "status",
+        "no_incident",
+        "search",
+        "rewrite",
+        "cross_rank",
+        "found",
+        "guide:AU-01",
+        "review"
+      ]
+    },
+    {
+      "expected": "draft",
+      "selected": "draft",
+      "complete": true,
+      "trace": [
+        "supervisor",
+        "software",
+        "route",
+        "validate",
+        "draft",
+        "review"
+      ]
+    },
+    {
+      "expected": "collect",
+      "selected": "collect",
+      "complete": true,
+      "trace": [
+        "supervisor",
+        "printer",
+        "route",
+        "collect",
+        "review"
+      ]
+    },
+    {
+      "expected": "incident_match",
+      "selected": "incident_match",
+      "complete": true,
+      "trace": [
+        "supervisor",
+        "network",
+        "route",
+        "validate",
+        "plan",
+        "status",
+        "incident_match",
+        "review"
+      ]
+    },
+    {
+      "expected": "guide:PR-01",
+      "selected": "guide:PR-01",
+      "complete": true,
+      "trace": [
+        "supervisor",
+        "printer",
+        "route",
+        "validate",
+        "plan",
+        "status",
+        "no_incident",
+        "search",
+        "rewrite",
+        "cross_rank",
+        "found",
+        "guide:PR-01",
+        "review"
+      ]
+    },
+    {
+      "expected": "guide:AU-01",
+      "selected": "guide:AU-01",
+      "complete": true,
+      "trace": [
+        "supervisor",
+        "audio",
+        "route",
+        "validate",
+        "plan",
+        "status",
+        "no_incident",
+        "search",
+        "rewrite",
+        "cross_rank",
+        "found",
+        "guide:AU-01",
+        "review"
+      ]
+    },
+    {
+      "expected": "draft",
+      "selected": "draft",
+      "complete": true,
+      "trace": [
+        "supervisor",
+        "printer",
+        "route",
+        "validate",
+        "draft",
+        "review"
+      ]
+    }
+  ]
+}

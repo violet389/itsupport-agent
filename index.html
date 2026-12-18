@@ -35,7 +35,7 @@ section:has(#team:not([hidden])) #feed{height:clamp(220px,35vh,380px)}
 <div class="steps"><span>描述</span><span>补充</span><span>核对</span><span>建单</span><span>接收</span></div>
 <details id="debug" hidden><summary>查看运行记录</summary><pre id="trace"></pre></details><hr>
 <h2>参考手册</h2><pre id="refs">暂无引用</pre><hr>
-<h2>设备记忆</h2><small id="device">默认不保存，主动记住后保留 30 天。</small><div class="bar"><button id="save" hidden>记住设备</button><button id="forget" hidden>清除记忆</button></div><hr>
+<h2>设备记忆</h2><small id="device">默认不保存，主动记住后保留 30 天。</small><div class="bar"><button id="save" hidden>记住设备与故障标签</button><button id="forget" hidden>清除记忆</button></div><hr>
 <h2>工单</h2><pre id="ticket">尚未生成</pre>
 <div id="revision" hidden><div id="fields"></div><div class="bar"><button id="revise" class="cta">更新草稿</button><button id="undo">放弃修改</button></div></div>
 <pre id="receipt" aria-live="polite" hidden></pre>
@@ -130,7 +130,7 @@ const headers=()=>({'Content-Type':'application/json',...(localStorage.deviceKey
 function memoryUI(){
   $('save').hidden=!(state.topic && state.topic!=='software' && ['guide','draft'].includes(state.phase))
   $('forget').hidden=!localStorage.deviceKey
-  $('device').textContent=localStorage.deviceKey?'本浏览器已启用设备记忆，有效期 30 天。':'仅在点击后保存设备字段 30 天。共享设备请勿开启。'
+  $('device').textContent=localStorage.deviceKey?'本浏览器已启用设备与故障标签记忆，有效期 30 天。':'仅在点击后保存设备字段和故障标签 30 天。共享设备请勿开启。'
 }
 async function updateMemory(save){
   if(busy)return
@@ -251,6 +251,7 @@ function render(restore=false){
     else if(state.phase==='clarify')buttons([['有线连接','有线连接'],['无线投屏','无线投屏'],['转人工','转人工']])
     else if(state.phase==='collect'){
       const opts=[['填入示例信息',examples[state.topic]],['取消','取消']]
+      if(state.related_incident)bubble('相似故障记录 · '+state.related_incident.symptom+'。请核对设备后再使用。')
       if(Object.keys(state.recalled||{}).length)opts.unshift(['使用已存设备 '+Object.values(state.recalled).join(' / '),'使用已存设备'])
       buttons(opts)
     }

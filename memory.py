@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS devices (
     PRIMARY KEY(owner,topic)
 );
 CREATE INDEX IF NOT EXISTS device_expiry ON devices(expires);
+CREATE TABLE IF NOT EXISTS incidents(owner TEXT,topic TEXT,description TEXT,fields TEXT,expires INTEGER,
+ PRIMARY KEY(owner,topic,description,fields));
 """
 
 
@@ -32,6 +34,7 @@ def recall(c, key):
         return {}
     now = int(time.time())
     c.execute("DELETE FROM devices WHERE expires<=?", (now,))
+    c.execute("DELETE FROM incidents WHERE expires<=?", (now,))
     rows = c.execute(
         "SELECT topic,fields FROM devices WHERE owner=? AND expires>?",
         (digest(key), now),
@@ -50,11 +53,77 @@ def remember(c, key, state):
         "INSERT OR REPLACE INTO devices VALUES (?,?,?,?)",
         (digest(key), topic, json.dumps(data, ensure_ascii=False), expires),
     )
+    if state.get("issue"):
+        import re
+
+        # Retain symptom phrases only, never a free-form transcript.
+        pattern = r"无法连接|打不开|无信号|没画面|黑屏|无线投屏|有线连接|投影|离线|脱机|队列|卡纸|打印|不出纸|断网|掉线|办公网|WiFi|无法上网|麦克风|静音|听不见|没有声音|话筒|耳机"
+        label = " ".join(dict.fromkeys(re.findall(pattern, state["issue"], re.I)))[:96]
+        if label:
+            owner = digest(key)
+            c.execute(
+                "INSERT OR REPLACE INTO incidents VALUES(?,?,?,?,?)",
+                (owner, topic, label, json.dumps(data, ensure_ascii=False), expires),
+            )
+            c.execute(
+                "DELETE FROM incidents WHERE owner=? AND rowid NOT IN (SELECT rowid FROM incidents WHERE owner=? ORDER BY rowid DESC LIMIT 24)",
+                (owner, owner),
+            )
     return {"key": key, "topic": topic, "fields": data, "expires": expires}
 
 
 def forget(c, key):
     c.execute("DELETE FROM devices WHERE owner=?", (digest(key),))
+    c.execute("DELETE FROM incidents WHERE owner=?", (digest(key),))
+
+
+def matches(c, key, query, allowed, kb):
+    if not key or not allowed or not kb.semantic:
+        return {}
+    records = c.execute(
+        "SELECT topic,description,fields FROM incidents WHERE owner=? AND expires>? ORDER BY rowid DESC LIMIT 24",
+        (digest(key), int(time.time())),
+    ).fetchall()
+    records = [r for r in records if r[0] in allowed]
+    if not records:
+        return {}
+    vectors = kb.vectors(
+        [query]
+        + [
+            label + " " + " ".join(json.loads(fields).values())
+            for _, label, fields in records
+        ]
+    )
+    ranked = sorted(zip(vectors[1:] @ vectors[0], records), key=lambda item: -item[0])
+    best = {}
+    for score, (topic, label, fields) in ranked:
+        if score >= 0.48:
+            best.setdefault(
+                topic,
+                {
+                    "symptom": label,
+                    "fields": json.loads(fields),
+                    "score": round(float(score), 4),
+                },
+            )
+    return best
+
+
+def summarize(state):
+    prev = state.get("summary", {})
+    turns = state.get("turns", [])
+    if len(turns) < 3:
+        return prev
+    phases = prev.get("phases", {}).copy()
+    phase = turns[0]["phase"]
+    phases[phase] = phases.get(phase, 0) + 1
+    return {
+        "archived": prev.get("archived", 0) + 1,
+        "topic": state.get("topic"),
+        "phases": phases,
+        "guides": state.get("guides_seen", [])[:6],
+        "provided": sorted(state.get("fields", {})),
+    }
 
 
 def recent_turns(state):

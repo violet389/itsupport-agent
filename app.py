@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 import delivery
 import memory
+import observability
 from prompts import VERSION
 from team import MAX_JOBS, PlanError, team
 from telemetry import Metrics
@@ -164,7 +165,18 @@ def make_app(db):
         for item in items:
             if "state" in item:
                 metrics.chat(item["state"])
-        return {"items": items}
+                observability.record(item["state"])
+        return {
+            "items": items,
+            "summary": [
+                {
+                    "index": i["index"],
+                    "worker": i["worker"],
+                    "outcome": i.get("state", {}).get("phase", i.get("error")),
+                }
+                for i in items
+            ],
+        }
 
     @api.post("/chat")
     def chat(
@@ -181,6 +193,12 @@ def make_app(db):
         # No SQLite write lock while inference is in flight.
         # Preferences cannot enter the model prompt or the stored session until accepted.
         state.pop("recalled", None)
+        with connect() as c:
+            similar = memory.matches(
+                c, x_device_key, state.get("issue", msg.text), preferences, KB
+            )
+        for topic, match in similar.items():
+            preferences[topic] = match["fields"]
         suggestion = preferences.get(state.get("topic"), {})
         new = agent.invoke(
             {
@@ -194,6 +212,7 @@ def make_app(db):
         recalled = new.pop("recalled", {})
         if new["phase"] != "collect":
             recalled = {}
+        new["summary"] = memory.summarize(new)
         new["turns"] = memory.recent_turns(new)
         new["diagnostics"] = {
             "prompt": VERSION,
@@ -213,7 +232,14 @@ def make_app(db):
             else:
                 c.execute("INSERT INTO sessions VALUES (?,1,?)", (sid, payload))
         metrics.chat(new)
-        return {"session": sid, "version": version + 1, **new, "recalled": recalled}
+        observability.record(new)
+        return {
+            "session": sid,
+            "version": version + 1,
+            **new,
+            "recalled": recalled,
+            "related_incident": similar.get(new.get("topic")) if recalled else None,
+        }
 
     @api.patch("/draft")
     def revise(command: Revision):

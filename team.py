@@ -32,6 +32,7 @@ class TeamState(TypedDict, total=False):
     capacity: int
     reports: Annotated[list, operator.add]
     results: list
+    retry: list
 
 
 class PlanError(ValueError):
@@ -71,7 +72,15 @@ def supervise(state):
 
 def dispatch(state):
     # Never pass the shared graph state, sibling text or device credentials.
-    return [Send("specialist", job.model_dump()) for job in state["jobs"]]
+    return [Send(worker(job), job.model_dump()) for job in state["jobs"]]
+
+
+def worker(job):
+    if job.topic == "software" or re.search("转人工|提交工单", job.text):
+        return "ticket_worker"
+    if job.topic in {"network", "audio"} or not job.topic:
+        return "diagnostic_worker"
+    return "retrieval_worker"
 
 
 def specialist(data):
@@ -134,13 +143,60 @@ def valid(job, s):
     return not s.get("draft")
 
 
+def replan(state):
+    failed = {r["index"] for r in state["reports"] if r["error"] == "unavailable"}
+    return {"retry": [job for job in state["jobs"] if job.index in failed]}
+
+
+def recover(state):
+    return [Send("fallback", j.model_dump()) for j in state["retry"]] or "review"
+
+
+def fallback(data):
+    job = Assignment.model_validate(data)
+    start = time.perf_counter()
+    try:
+        # Change the policy, not the request: no model and a bounded evidence plan.
+        s = agent.invoke(
+            {
+                "topic": job.topic,
+                "specialist": job.topic,
+                "text": job.text,
+                "recovery": True,
+            }
+        )
+        s["trace"] = ["replan_local"] + s["trace"]
+        error = None
+    except Exception:
+        s = None
+        error = "unavailable"
+    return {
+        "reports": [
+            {
+                "index": job.index,
+                "state": s,
+                "error": error,
+                "ms": round((time.perf_counter() - start) * 1000, 2),
+                "replanned": True,
+            }
+        ]
+    }
+
+
 def review(state):
     results = []
     for job in state["jobs"]:
         matches = [r for r in state["reports"] if r["index"] == job.index]
+        if (
+            len(matches) == 2
+            and matches[0].get("error") == "unavailable"
+            and matches[1].get("replanned")
+        ):
+            matches = matches[1:]
         row = matches[0] if len(matches) == 1 else {}
         result = {
             "index": job.index,
+            "worker": worker(job),
             "text": job.text,
             "topic": job.topic,
             "routing": {
@@ -173,11 +229,18 @@ def review(state):
 def build_team():
     graph = StateGraph(TeamState)
     graph.add_node("supervisor", supervise)
-    graph.add_node("specialist", specialist)
+    workers = ["ticket_worker", "diagnostic_worker", "retrieval_worker"]
+    for role in workers:
+        graph.add_node(role, specialist)
     graph.add_node("review", review)
     graph.add_edge(START, "supervisor")
-    graph.add_conditional_edges("supervisor", dispatch, ["specialist"])
-    graph.add_edge("specialist", "review")
+    graph.add_conditional_edges("supervisor", dispatch, workers)
+    graph.add_node("replan", replan)
+    graph.add_node("fallback", fallback)
+    for role in workers:
+        graph.add_edge(role, "replan")
+    graph.add_conditional_edges("replan", recover, ["fallback", "review"])
+    graph.add_edge("fallback", "review")
     graph.add_edge("review", END)
     return graph.compile()
 

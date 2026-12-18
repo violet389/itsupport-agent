@@ -39,13 +39,17 @@ class State(TypedDict, total=False):
     draft: dict
     escalate: bool
     turns: list
+    summary: dict
+    recovery: bool
     preferences: dict
     recalled: dict
 
 
 def model_enabled(s):
-    return os.getenv("DESK_LLM") == "1" and (
-        not s.get("specialist") or os.getenv("DESK_TEAM_LLM") == "1"
+    return (
+        not s.get("recovery")
+        and os.getenv("DESK_LLM") == "1"
+        and (not s.get("specialist") or os.getenv("DESK_TEAM_LLM") == "1")
     )
 
 
@@ -67,9 +71,19 @@ def route(s):
     fields = s.get("fields", {}).copy()
     trace = ["route"]
     try:
-        hits = [] if topic else KB.lookup(text)
+        if KB.cross and not topic:
+            from adaptive import rank, rewrite
+
+            hits = rank(KB, rewrite(text))
+            suggestion = classify(text)
+            if suggestion.topic:
+                topic = suggestion.topic
+            elif suggestion.method == "conflict":
+                hits = []
+        else:
+            hits = [] if topic else KB.lookup(text)
     except (RuntimeError, ValueError, OSError):
-        if os.getenv("DESK_PLANNER") != "1":
+        if os.getenv("DESK_PLANNER") != "1" and not KB.cross:
             raise
         trace.append("route_unavailable")
         hits = []
@@ -207,7 +221,7 @@ def collect(s):
 
 
 def retrieve(s):
-    if os.getenv("DESK_PLANNER") == "1":
+    if os.getenv("DESK_PLANNER") == "1" or KB.cross or s.get("recovery"):
         return resolve(s, model_enabled(s))
     seen = s.get("guides_seen", [])
     query = s["issue"]

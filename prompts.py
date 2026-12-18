@@ -15,6 +15,7 @@ def routing_input(s, topics, topic):
         "topics": topics,
         "message": s["text"][:400],
         "previous_topic": topic,
+        "history_summary": s.get("summary", {}),
         "known_field_names": list(s.get("fields", {})),
         "previous_steps": [t["phase"] for t in s.get("turns", [])[-3:]],
         "recent_messages": [t["user"][:120] for t in s.get("turns", [])[-2:]],

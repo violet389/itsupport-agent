@@ -37,6 +37,7 @@ def encode(batch):
 
 class Search:
     def __init__(self, encoder=encode, *, semantic=False, rerank=True):
+        self.cross = None
         self.semantic = semantic
         self.rerank = semantic and rerank
         self.docs = json.loads(

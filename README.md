@@ -1,5 +1,27 @@
 # ITSupport Agent · 企业 IT 智能服务助手
 
+## 端到端验收
+
+[并行分派与重规划](team.py) · [自适应检索](adaptive.py) · [记忆](memory.py) · [评测明细](support-results.json)
+
+在虚拟环境中运行以下 PowerShell 命令。两个模型都按固定版本校验 SHA-256。默认使用轻量检索，两个模型目录均配置后才会启动神经重排。
+
+```powershell
+python -m pip install -r requirements.txt -r requirements-semantic.txt
+python semantic.py .models/bge
+python adaptive.py .models/rerank
+$env:DESK_BGE_DIR='.models/bge'
+$env:DESK_RERANK_DIR='.models/rerank'
+python evaluate_support.py
+python -m uvicorn app:app --host 127.0.0.1
+```
+
+向 /team 提交「打印机离线 位置=A 编号=P1；办公网断网 位置=B；申请 Visio 用途=绘图」。主管按子句分派检索、诊断和工单分支。分支共享受限子图，隔离上下文，汇总前校验工单字段来源与引用原文。异常子任务单独回退至本地规划一次。证据被篡改时直接拒绝。提交需另行确认，MCP 只读。
+
+按症状改写查询，融合 BM25、BGE 和 RRF，再用 [Cross-Encoder](https://huggingface.co/Xenova/bge-reranker-base) 联合编码查询与候选手册。低分时补查一次，证据仍不足或投影方式不明时追问。18 条开发查询首位命中 17 条。另有 12 个合成 API 任务，最终动作匹配 12 项，任务完成 12 项。动作含引用、公告、追问、收集字段及拟单。任务还核对原文、追问结果和重复确认。未使用外部大模型，不能视为模型选工具准确率。回归测试请在未设置模型变量的新终端运行 `python -m pytest -q`。
+
+可选追踪通过 `python -m pip install -r requirements-tracing.txt` 安装。显式配置 DESK_LANGFUSE=1 和 LANGFUSE_BASE_URL、LANGFUSE_PUBLIC_KEY、LANGFUSE_SECRET_KEY 后才启用。仅记录阶段白名单、耗时和引用数，阶段为完成后回放，实际总耗时见 ms。只连接受信服务，不提交密钥。
+
 [![Tests](https://github.com/violet389/itsupport-agent/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/violet389/itsupport-agent/actions/workflows/tests.yml)
 
 **先查手册，再按需转人工。** 让员工在一个页面完成问题描述、信息补充、查阅建议和工单确认。可选模型参与字段提取和只读工具选择，工单写入由用户单独确认。
@@ -212,14 +234,16 @@ sequenceDiagram
 
 ### 演示跨会话记忆
 
-1. 点击「打印机离线」，填入示例位置和编号。看到操作建议后点击「记住设备」。
+保留最近三轮，移出窗口的轮次汇总为阶段计数、字段名和已读手册。开启 BGE 后先按访问凭据摘要和有效期过滤，再做语义召回。只展示同一服务的建议，点击确认才使用字段。设备凭据尚未绑定企业账号。
+
+1. 点击「打印机离线」，填入示例位置和编号。看到操作建议后点击「记住设备与故障标签」。
 2. 新建对话，再次选择打印机。页面会显示之前保存的设备，点击「使用已存设备」才会填入。新输入的字段优先。
 3. 点击「清除记忆」，新开会话验证不会继续推荐。设备偏好与工单、会话记录分开存储。清除偏好不会删除后两者。
 
 | 范围 | 保存的数据 | 使用方式 |
 | --- | --- | --- |
 | 当前会话 | 问题、已核对的字段、阶段、已读手册和最近 3 条用户消息片段 | 按会话版本更新，提取提示词最多接收前两条各 120 字符及当前输入 |
-| 跨会话偏好 | 每类设备的最近一次位置、编号或型号，不保存软件用途 | 用户主动保存，30 天过期，读取时清理。浏览器保存随机访问凭据，SQLite 只存凭据摘要 |
+| 跨会话偏好 | 每类设备的最近字段和最多 24 条历史设备及故障标签，不保存软件用途 | 主动保存后保留 30 天，读取时清理。浏览器持有访问凭据，SQLite 存储凭据摘要 |
 | 工单 | 故障、已查手册编号与确认时的字段 | 同一请求重复确认返回同一个工单号 |
 
 浏览器端使用本地存储，任何持有该凭据的客户端都可读取或清除对应偏好。不要在共享终端开启。设备偏好的过期机制不作用于原始会话和工单。

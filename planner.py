@@ -149,7 +149,21 @@ def resolve(state, use_model):
         elif action in ("search", "refine"):
             text = query if action == "search" else cues[0]
             try:
-                hits = KB.lookup(text, topic, k=3)
+                if KB.cross:
+                    from adaptive import evidence
+
+                    hits = evidence(KB, text, topic, preferred, seen, trace)
+                    attempted.add("refine")
+                    if not hits:
+                        trace.append("clarify")
+                        return reply(
+                            "请确认投影方式，选择「有线连接」或「无线投屏」。"
+                            if topic == "projector"
+                            else "手册证据不足，请补充故障现象、错误提示或转人工。",
+                            "clarify",
+                        )
+                else:
+                    hits = KB.lookup(text, topic, k=3)
                 for hit in hits:
                     doc = guide(hit["id"])
                     if (
@@ -159,6 +173,24 @@ def resolve(state, use_model):
                         and (not preferred or doc["id"] == preferred)
                     ):
                         choices[doc["id"]] = doc
+                if choices and KB.cross and use_model:
+                    from toolbox import choose
+
+                    try:
+                        selected = choose(query, list(choices.values()))
+                        trace.append("cite_guide")
+                        if not selected:
+                            return reply("请补充故障现象或转人工。", "clarify")
+                        choices = {selected["id"]: selected}
+                    except (
+                        ValueError,
+                        KeyError,
+                        IndexError,
+                        AttributeError,
+                        TypeError,
+                        httpx.HTTPError,
+                    ):
+                        trace.append("tool_fallback")
                 outcome = "found" if choices else "empty"
             except (RuntimeError, ValueError, OSError, KeyError, TypeError):
                 outcome = "search_unavailable"

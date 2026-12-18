@@ -17,7 +17,12 @@ def load_index():
         return Search()
     from semantic import BGE
 
-    return Search(BGE(folder), semantic=True)
+    index = Search(BGE(folder), semantic=True)
+    if directory := os.getenv("DESK_RERANK_DIR"):
+        from adaptive import CrossEncoder
+
+        index.cross = CrossEncoder(directory)
+    return index
 
 
 KB = load_index()
