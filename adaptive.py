@@ -55,11 +55,17 @@ class CrossEncoder:
 
 
 def rewrite(q, topic=None):
-    from routing import hints
+    from routing import hints, projection
 
     clean = re.sub(
         r"(位置|会议室|型号|编号|用途)\s*[:：=]\s*[^\s，。；]+", "", q
     ).strip()
+    count, mode = projection(clean)
+    if count and topic in (None, "projector"):
+        if not mode:
+            return clean or q
+        cue = "HDMI 无信号" if mode == "AV-01" else "无线投屏 搜不到"
+        return f"{clean} {cue}"
     matches = {c for t, c in hints(clean) if not topic or t == topic}
     return (
         (clean + " " + next(iter(matches))).strip() if len(matches) == 1 else clean or q
@@ -67,7 +73,13 @@ def rewrite(q, topic=None):
 
 
 def rank(kb, q, topic=None):
+    from routing import projection
+
     docs = kb.lookup(q, topic, k=6)
+    # A confirmed connection mode rules out the other mode, even on close logits.
+    _, mode = projection(q)
+    if mode:
+        docs = [d for d in docs if d["id"] not in {"AV-01", "AV-02"} or d["id"] == mode]
     if not docs or not kb.cross:
         return docs
     logits = kb.cross(q, docs)

@@ -29,6 +29,30 @@ def digest(key):
     return hashlib.sha256(key.encode()).hexdigest()
 
 
+def offer(key, topic, fields, incident):
+    if not key or not fields:
+        return ""
+    body = [key, topic, fields, incident.get("symptom") if incident else None]
+    return digest(json.dumps(body, sort_keys=True, ensure_ascii=False))
+
+
+def still_allowed(c, key, topic, fields, incident):
+    now = int(time.time())
+    active = c.execute(
+        "SELECT fields FROM devices WHERE owner=? AND topic=? AND expires>?",
+        (digest(key), topic, now),
+    ).fetchone()
+    if not active:
+        return False
+    if not incident:
+        return json.loads(active[0]) == fields
+    rows = c.execute(
+        "SELECT fields FROM incidents WHERE owner=? AND topic=? AND description=? AND expires>?",
+        (digest(key), topic, incident["symptom"], now),
+    )
+    return any(json.loads(row[0]) == fields for row in rows)
+
+
 def recall(c, key):
     if not key:
         return {}

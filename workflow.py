@@ -10,6 +10,7 @@ from langgraph.graph import END, START, StateGraph
 
 from model import ask
 from planner import resolve
+from routing import projection
 from prompts import EXTRACT, routing_input
 from routing import classify, hints
 from toolbox import KB, choose
@@ -221,6 +222,12 @@ def collect(s):
 
 
 def retrieve(s):
+    if s["topic"] == "projector":
+        count, mode = projection(s["text"])
+        if not count:
+            count, mode = projection(s["issue"])
+        if count > 1 or (count and not mode):
+            return resolve(s, model_enabled(s))
     if os.getenv("DESK_PLANNER") == "1" or KB.cross or s.get("recovery"):
         return resolve(s, model_enabled(s))
     seen = s.get("guides_seen", [])

@@ -1,7 +1,7 @@
 {
   "mode": "BGE + cross-encoder, offline orchestration, synthetic API cases",
   "retrieval_hit_at_1": [
-    17,
+    18,
     18
   ],
   "tool_policy_accuracy": [
@@ -19,7 +19,7 @@
     },
     {
       "expected": "AV-01",
-      "top": "AV-02"
+      "top": "AV-01"
     },
     {
       "expected": "AV-01",

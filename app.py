@@ -199,7 +199,18 @@ def make_app(db):
             )
         for topic, match in similar.items():
             preferences[topic] = match["fields"]
-        suggestion = preferences.get(state.get("topic"), {})
+        topic = state.get("topic")
+        suggestion = preferences.get(topic, {})
+        prior = state.pop("_offer", "")
+        accepting = msg.text == "使用已存设备"
+        if accepting and (
+            not prior
+            or state.get("phase") != "collect"
+            or not secrets.compare_digest(
+                prior, memory.offer(x_device_key, topic, suggestion, similar.get(topic))
+            )
+        ):
+            raise HTTPException(409, "设备建议已变化或失效，请重新核对")
         new = agent.invoke(
             {
                 **state,
@@ -220,8 +231,20 @@ def make_app(db):
             "context_turns": len(new["turns"]),
             "model_enabled": model_enabled(new),
         }
-        payload = json.dumps(new, ensure_ascii=False)
+        stored = dict(new)
+        if recalled:
+            current = new.get("topic")
+            stored["_offer"] = memory.offer(
+                x_device_key, current, recalled, similar.get(current)
+            )
+        payload = json.dumps(stored, ensure_ascii=False)
         with connect() as c:
+            if accepting:
+                c.execute("BEGIN IMMEDIATE")
+                if not memory.still_allowed(
+                    c, x_device_key, topic, suggestion, similar.get(topic)
+                ):
+                    raise HTTPException(409, "设备授权已更新，请重新核对")
             if msg.session:
                 count = c.execute(
                     "UPDATE sessions SET version=version+1,state=? WHERE id=? AND version=?",

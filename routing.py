@@ -18,7 +18,7 @@ CUES = [
     (
         "projector",
         r"外接屏|显示器|幕布|视频线",
-        r"没画面|不亮|黑|无信号|没反应|不显示",
+        r"没画面|不亮|黑|无信号|没反应|不显示|一片空白|什么[也都]没(?:有|显示)|看不到画面",
         "HDMI 无信号",
     ),
     (
@@ -45,6 +45,26 @@ class Evidence:
     method: str
     cosine: float | None = None
     margin: float | None = None
+
+
+MODE = re.compile(
+    r"(?P<cable>有线连接|HDMI|视频线|投影线)|无线投屏|无线投影|隔空播放|AirPlay", re.I
+)
+
+
+def projection(text):
+    """Resolve only asserted modes. A negated mode does not imply its opposite."""
+    modes = set()
+    mentions = list(MODE.finditer(text))
+    for match in mentions:
+        prefix = text[: match.start()].rstrip()
+        if re.search(
+            r"(?:并非|不是|不用|没用|没有用|没有接|没接|未接|不走|不通过|不用的是|没插|未使用|排除)(?:的?是|用|通过|在用|的)?$",
+            prefix,
+        ):
+            continue
+        modes.add("AV-01" if match["cable"] else "AV-02")
+    return len(mentions), next(iter(modes)) if len(modes) == 1 else None
 
 
 def hints(text):

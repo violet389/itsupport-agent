@@ -61,6 +61,31 @@ def test_opt_in_reuse_and_forget(client):
     assert not message(client, "打印机离线", headers=headers)["recalled"]
 
 
+@pytest.mark.parametrize("change", ["key", "forgotten", "changed", "during_request"])
+def test_recall_requires_exact_preview(client, monkeypatch, change):
+    heads = save(client)
+    s = message(client, "打印机离线", headers=heads)
+    assert "_offer" not in s and s["recalled"]["编号"] == "PR7"
+    if change == "key":
+        heads = save(client)  # identical fields under a different owner
+    elif change == "forgotten":
+        client.delete("/memory", headers=heads).raise_for_status()
+    elif change == "changed":
+        newer = message(client, "打印机离线 位置=东楼 编号=PR8")
+        client.post("/memory", headers=heads, json=ref(newer)).raise_for_status()
+    else:
+        original = workflow.agent.invoke
+
+        def revoke(*args, **kwargs):
+            client.delete("/memory", headers=heads).raise_for_status()
+            return original(*args, **kwargs)
+
+        monkeypatch.setattr(workflow.agent, "invoke", revoke)
+    r = client.post("/chat", json={**ref(s), "text": "使用已存设备"}, headers=heads)
+    assert r.status_code == 409 and "PR" not in r.text
+    assert message(client, "位置=南楼 编号=P9", s)["fields"]["编号"] == "P9"
+
+
 def test_expiry(client, tmp_path):
     headers = save(client)
     with sqlite3.connect(tmp_path / "desk.db") as db:
